@@ -2,9 +2,29 @@
 
 ## Executive Summary
 
-This completed portfolio project demonstrates a cloud security and DevSecOps platform for Amazon EKS. It securely builds, scans, deploys, and monitors a containerized threat-triage workload while producing evidence that supports investigation and incident response.
+**Author:** James Banday · **Project period:** June–July 2026 · **Status:** Completed portfolio lab
 
-The platform was built to demonstrate practical cloud security, Kubernetes security, threat detection, threat hunting, incident response, and DevSecOps automation. It combines secure CI/CD, Infrastructure as Code, software supply chain controls, runtime monitoring, MITRE ATT&CK mapping, and AI-assisted security operations in one repeatable workflow.
+**What I built:** A cloud security platform that checks software before it is released, monitors running applications for suspicious activity, and turns security alerts into structured incident reports.
+
+**Why it matters:** Security teams can review threats earlier, reduce repetitive investigation work, and give engineers clear evidence when a problem needs attention.
+
+**What is Amazon EKS?** Amazon Elastic Kubernetes Service (EKS) manages applications packaged in containers. Think of containers as standardized boxes that carry everything an application needs to run.
+
+**How it works:** Check the software → build and scan its container → deploy it to the cloud → monitor activity → review alerts and document findings.
+
+## Measurable Results
+
+| Metric | Result |
+|---|---:|
+| [Automated GitHub Actions workflows](.github/workflows/) | 5 |
+| [Automated unit tests](tests/test_triage.py) | 3 |
+| [Sample security alerts](ai-triage/sample-alerts/) | 3 |
+| [Incident-report examples](ai-triage/reports/) | 8 |
+| [Malware investigation case studies](case-studies/) | 6 |
+
+**Validation:** The project documents a successful lab deployment, runtime monitoring and automated report generation. These numbers describe portfolio artifacts, not eight production incidents or a measured reduction in response time.
+
+**Start here:** [Architecture](#architecture-diagrams) · [Validation evidence](#validation-highlights) · [Case studies](#case-studies) · [Documentation](#documentation)
 
 ## Architecture Diagrams
 
@@ -44,34 +64,16 @@ Git Push
 
 ## Security Outcomes
 
-This project demonstrates:
-
-- Cloud Security Engineering
-- Kubernetes Security
-- Threat Detection
-- Threat Hunting
-- Detection Engineering
-- Runtime Monitoring
-- Incident Response
-- DevSecOps Automation
-- AI-Assisted Security Operations
-
-The platform validates secure software delivery, runtime threat detection, automated triage, and cloud incident response workflows within Amazon EKS.
+| What the project demonstrates | Why it matters |
+|---|---|
+| Automated software checks and container scanning | Finds known security issues before release. |
+| Cloud and container monitoring | Helps analysts notice suspicious activity while applications run. |
+| Alert triage and incident reports | Converts alerts into evidence that an analyst can review. |
+| Threat behavior mapping | Uses the MITRE ATT&CK framework to explain known attacker behaviors. |
 
 ### Security Frameworks and Methodologies
 
-This project demonstrates practical application of:
-
-- MITRE ATT&CK Framework
-- Threat Hunting Methodologies
-- Detection Engineering
-- Incident Response
-- DevSecOps Security Controls
-- Software Supply Chain Security
-- Runtime Threat Detection
-- Cloud Security Best Practices
-
-These frameworks and methodologies supported detection, investigation, triage, and response activities throughout the project.
+The project combines detection engineering, threat hunting, incident response, cloud security, and secure software delivery. Evidence is documented separately from conclusions.
 
 ## Case Studies
 
@@ -105,6 +107,15 @@ Completed malware analysis and detection engineering investigation covering:
 - Splunk Detection Engineering
 
 [View the Agent Tesla Case Study](case-studies/agenttesla/)
+
+### Additional investigation case studies
+
+- [Gootloader](case-studies/gootloader/)
+- [Lumma Stealer](case-studies/lumma-stealer/)
+- [Remcos HTA analysis](case-studies/remcos-hta-cyberchef/)
+- [Turla Neuron](case-studies/turla-neuron/)
+
+Each case is documented as research or lab evidence; the findings are not claims of a production compromise.
 
 ## Technology Stack
 
@@ -207,7 +218,7 @@ James Banday
 Threat Hunter | Cyber Intrusion Analyst | Cloud Security | Kubernetes | DevSecOps | Incident Response
 
 GitHub:
-https://github.com/jbanday808/ai-eks-threat-hunting-platform/tree/main
+https://github.com/jbanday808/ai-powered-threat-detection-platform
 
 LinkedIn:
 https://www.linkedin.com/in/james-allen-morta-banday-62a391128/
