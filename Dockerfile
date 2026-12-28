@@ -1,8 +1,8 @@
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 WORKDIR /app
 
-RUN python -m pip install --upgrade pip setuptools wheel jaraco.context
+RUN python -m pip install --no-cache-dir --upgrade pip setuptools wheel jaraco.context
 
 COPY ai-triage ./ai-triage
 

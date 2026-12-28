@@ -18,6 +18,8 @@ jobs:
         uses: actions/checkout@v5
       - name: Build Docker image
         run: docker build -t "ai-triage:${{ github.sha }}" .
+      - name: Verify container runs sample alert triage
+        run: docker run --rm --network none "ai-triage:${{ github.sha }}"
       - name: Run Trivy image scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
