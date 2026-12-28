@@ -20,17 +20,16 @@ jobs:
         run: docker build -t "ai-triage:${{ github.sha }}" .
       - name: Verify container runs sample alert triage
         run: docker run --rm --network none "ai-triage:${{ github.sha }}"
+      - name: Save exact image for security scan
+        run: docker save "ai-triage:${{ github.sha }}" -o image.tar
       - name: Run Trivy image scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ai-triage:${{ github.sha }}
+          input: image.tar
           severity: HIGH,CRITICAL
           exit-code: "1"
           ignore-unfixed: true
           format: table
-      - name: Save scanned image for manual publishing
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-        run: docker save "ai-triage:${{ github.sha }}" -o image.tar
       - name: Upload scanned image
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v6

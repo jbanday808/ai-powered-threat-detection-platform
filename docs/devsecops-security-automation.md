@@ -45,7 +45,7 @@ CodeQL reviews Python code for insecure patterns. Trivy scans the repository and
 | Problem | Resolution |
 | --- | --- |
 | Filesystem scan flags the Windows LocalSystem identity as a Google credential. | Clarified the field name in the case-study evidence. The original Windows service identity is preserved, and secret scanning stays enabled. |
-| Image scan flags an older bundled setuptools package (CVE-2025-47273). | Moved the container and Python tests to Python 3.12, which no longer bundles setuptools with its installer, and upgrade installed packages without retaining the download cache. |
+| Image scan flags an older bundled setuptools package (CVE-2025-47273). | Moved the container and Python tests to Python 3.12, which no longer bundles setuptools with its installer, and removed unnecessary packaging dependencies from the runtime image. The scanner checks the exact exported image archive before it can be published. |
 | AWS denies the GitHub login. | Routine build and security checks no longer require cloud access. Before a manual release, an authorized AWS administrator must verify the configured role, its restricted repository/branch trust, and registry permissions. Do not use long-lived AWS access keys as a workaround. |
 
 **Release status:** Local build and security validation are separate from publishing and deployment. A passing routine workflow does not prove a new AWS deployment.
