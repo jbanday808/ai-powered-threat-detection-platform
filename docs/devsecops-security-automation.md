@@ -7,7 +7,6 @@ This project uses GitHub Actions to validate code, scan security risk, build a D
 ```text
 Git Push
 -> GitHub Actions
--> GitHub OIDC Authentication
 -> Terraform Validation
 -> Python Validation
 -> Python Test Validation
@@ -16,6 +15,7 @@ Git Push
 -> SBOM Generation
 -> Docker Build
 -> Trivy Container Image Scan
+-> Manual cloud release (main branch, AWS authentication required)
 -> Amazon ECR
 -> Amazon EKS
 -> Falco Runtime Detection
@@ -29,8 +29,8 @@ Git Push
 - `ci.yml` validates Python and Terraform.
 - `codeql.yml` runs GitHub CodeQL static analysis for Python.
 - `security.yml` runs a Trivy filesystem scan and generates a CycloneDX SBOM.
-- `docker-build.yml` builds, scans, and pushes the image to Amazon ECR.
-- `deploy-eks.yml` deploys the scanned image to Amazon EKS after the image workflow succeeds.
+- `docker-build.yml` builds and scans the container on every main-branch push. Publishing to Amazon Elastic Container Registry (ECR) requires a manual run on main.
+- `deploy-eks.yml` deploys only after a successful manual publishing run, not after routine code or documentation updates.
 
 ## OIDC authentication
 
@@ -39,5 +39,14 @@ GitHub Actions uses OpenID Connect to request short-lived AWS credentials. This 
 ## Security value
 
 CodeQL reviews Python code for insecure patterns. Trivy scans the repository and container image for high and critical vulnerabilities. The SBOM documents the software components in the project. Deployment happens only after the image build and image scan complete successfully.
+
+## Troubleshooting
+
+| Problem | Resolution |
+| --- | --- |
+| Filesystem scan flags the Windows LocalSystem identity as a Google credential. | Clarified the field name in the case-study evidence. The original Windows service identity is preserved, and secret scanning stays enabled. |
+| AWS denies the GitHub login. | Routine build and security checks no longer require cloud access. Before a manual release, an authorized AWS administrator must verify the configured role, its restricted repository/branch trust, and registry permissions. Do not use long-lived AWS access keys as a workaround. |
+
+**Release status:** Local build and security validation are separate from publishing and deployment. A passing routine workflow does not prove a new AWS deployment.
 
 Terraform apply is kept manual so infrastructure changes remain deliberate and reviewable.

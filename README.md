@@ -22,6 +22,8 @@
 | [Incident-report examples](ai-triage/reports/) | 8 |
 | [Malware investigation case studies](case-studies/) | 6 |
 
+**Current workflow:** Routine updates run build and security checks without AWS access. Publishing and deployment are initiated manually when the cloud environment is ready. See [workflow and troubleshooting](docs/devsecops-security-automation.md).
+
 **Validation:** The project documents a successful lab deployment, runtime monitoring and automated report generation. These numbers describe portfolio artifacts, not eight production incidents or a measured reduction in response time.
 
 **Start here:** [Architecture](#architecture-diagrams) · [Validation evidence](#validation-highlights) · [Case studies](#case-studies) · [Documentation](#documentation)
