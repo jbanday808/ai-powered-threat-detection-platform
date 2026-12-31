@@ -13,3 +13,6 @@ case-studies/turla-neuron/**/*.malware
 case-studies/turla-neuron/**/original/
 case-studies/turla-neuron/**/samples/
 case-studies/turla-neuron/**/quarantine/
+
+# Local reviewer output (do not commit generated reports)
+reviewer-output/
