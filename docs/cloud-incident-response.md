@@ -8,7 +8,7 @@ Falco detects suspicious container behavior such as shell execution or writes to
 
 ## Triage
 
-The AI triage workflow reads Falco-style JSON alerts, extracts useful context, maps events to MITRE ATT&CK where possible, and produces a plain-English summary.
+The current rule-based triage workflow reads Falco-style JSON alerts locally, extracts context, reports candidate MITRE ATT&CK mappings from the alert tags, and produces a plain-English summary. It does not send data to a model or AWS. Model-backed enrichment is a future enhancement.
 
 ## Investigation
 
@@ -16,11 +16,11 @@ Analysts review the affected namespace, pod, container image, command, severity,
 
 ## Recommended actions
 
-Response actions include validating the activity owner, preserving logs, reviewing deployment history, checking for follow-on commands, and redeploying from a trusted image when tampering is suspected.
+Recommended actions include validating the activity owner, preserving logs, reviewing deployment history and corroborating the alert. Any containment or recovery requires verified evidence and the authorized incident or workload owner. The tool does not execute response actions.
 
 ## Markdown incident reports
 
-The triage script creates Markdown incident reports in `ai-triage/reports`. Reports include the incident summary, severity, MITRE ATT&CK technique, detection rule, affected workload context, risk assessment, and recommended actions.
+The triage script creates Markdown incident reports in `ai-triage/reports`. Reports include the incident summary, source alert priority, candidate MITRE ATT&CK technique, detection rule, affected workload context, evidence gaps, and recommended actions. Disposition remains pending human review until corroborated. The local [tester guide](tester-guide.md) demonstrates this workflow without deployment.
 
 ## AI triage workflow
 

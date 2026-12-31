@@ -12,12 +12,28 @@
 
 **How it works:** Check the software → build and scan its container → deploy it to the cloud → monitor activity → review alerts and document findings.
 
+## Try It in Five Minutes (No AWS Required)
+
+Review a lab alert and generated incident report before considering any cloud deployment.
+
+- [Five-minute reviewer guide](docs/tester-guide.md): review an example, reproduce the report locally, and share practical feedback.
+- [Sample alert](ai-triage/sample-alerts/terminal-shell-t1059.json): inspect the provided lab evidence.
+- [Current example report](docs/examples/terminal-shell-review.md): see the analyst-facing output in your browser, with [historical reports](ai-triage/reports/) retained separately.
+
+From a local checkout with Python 3.12:
+
+```bash
+python3 ai-triage/triage.py --no-report ai-triage/sample-alerts/terminal-shell-t1059.json
+```
+
+The local workflow reads JSON and prints a reviewable analysis; no AWS account, credentials, Kubernetes cluster or external model API is required. **Current version:** deterministic rule-based triage; model-backed enrichment is a future enhancement. Reports are drafts for human review, not confirmation of compromise or automated remediation.
+
 ## Measurable Results
 
 | Metric | Result |
 |---|---:|
 | [Automated GitHub Actions workflows](.github/workflows/) | 5 |
-| [Automated unit tests](tests/test_triage.py) | 3 |
+| [Automated tests](tests/) | 8 (3 original + 5 reviewer workflow checks) |
 | [Sample security alerts](ai-triage/sample-alerts/) | 3 |
 | [Incident-report examples](ai-triage/reports/) | 8 |
 | [Malware investigation case studies](case-studies/) | 6 |
@@ -190,6 +206,7 @@ This output demonstrates automated conversion of security alerts into structured
 | [Container Security](docs/container-security.md) | Docker, EKS deployment, Falco, and GuardDuty. |
 | [AWS GuardDuty Security Agent](docs/aws-security-agent.md) | GuardDuty agent purpose, validation, and response value. |
 | [Cloud Incident Response](docs/cloud-incident-response.md) | Detection, triage, investigation, recommendations, and reports. |
+| [Tester Guide](docs/tester-guide.md) | No-AWS review, reproduction, and feedback checklist. |
 
 ## Repository Structure
 
