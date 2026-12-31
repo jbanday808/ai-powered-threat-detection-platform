@@ -8,7 +8,7 @@ The goal is to turn raw Falco runtime alerts into clear security summaries, MITR
 
 Falco alerts are useful, but raw alert data can be difficult for non-specialists to interpret quickly. This framework shows how security events can be parsed, summarized, and converted into incident-response-ready information.
 
-This phase is intentionally simple and portfolio-friendly. It uses local JSON files and a Python script so the workflow is easy to understand, run, and extend.
+This phase uses a deterministic, rule-based Python helper and local JSON files. No external AI model, cloud service or credentials are required today. The output is a draft for analyst review, and no cloud action is executed. See the [reviewer guide](../docs/tester-guide.md).
 
 ## Workflow
 
@@ -61,6 +61,20 @@ Analyze all sample alerts:
 ```bash
 python3 ai-triage/triage.py ai-triage/sample-alerts/*.json
 ```
+
+### Review without writing files
+
+```bash
+python3 ai-triage/triage.py --no-report
+```
+
+### Generate reports outside the committed examples
+
+```bash
+python3 ai-triage/triage.py --report-dir reviewer-output
+```
+
+Reports now include alert ID, time, source, workload, image, reported user and parent process where present, plus explicit evidence limitations. An alert priority or MITRE ATT&CK tag is not a verified incident finding. No restart, isolation, or deployment is performed. Keep the original JSON as the evidence record.
 
 ## Future OpenAI Integration
 
