@@ -1,10 +1,13 @@
 # Diagrams and Evidence
 
-Visual material helps explain architecture and earlier lab results.
+These visuals help reviewers understand the platform and see evidence from earlier training investigations.
 
-- [Platform visuals](aiagent/): Architecture, runtime monitoring evidence and reviewer demo.
-- [Agent Tesla](agenttesla/) and [Remcos](remcos/): Historical case-study visuals.
+| Folder | What to look for |
+|---|---|
+| [Platform visuals](aiagent/README.md) | Architecture, demo and historical validation screenshots. |
+| [AgentTesla evidence](agenttesla/README.md) | Sanitized network and detection findings. |
+| [Remcos evidence](remcos/README.md) | Malware-analysis and security-dashboard records. |
 
-Start with the [current architecture](aiagent/eks-architecture-v3.svg) and [60-second demo](aiagent/eks-reviewer-demo.gif). Historical screenshots do not establish current cloud status.
+Start with the [current architecture](aiagent/eks-architecture-v3.svg) and [60-second demo](aiagent/eks-reviewer-demo.gif). Historical screenshots do not prove a cluster is running today or that a production incident occurred.
 
-**Detailed instructions:** [Component review guide](../docs/component-guide.md#visual-evidence) · [Project overview](../README.md)
+[Visual review guide](../docs/component-guide.md#visual-evidence) · [Project overview](../README.md)
