@@ -9,7 +9,7 @@ A defensive training project that documents cloud security monitoring, threat hu
 ## Start Here — Five Minutes, No AWS Required
 
 1. Open the [sample alert](ai-triage/sample-alerts/terminal-shell-t1059.json).
-2. Compare the [incident response summary](docs/examples/terminal-shell-review.md) with the [original generated output](docs/examples/terminal-shell-generated-output.md).
+2. Compare the [incident response summary](docs/examples/terminal-shell-review.md) with the [refined generated draft](docs/examples/terminal-shell-current-report.md) and [original generated output](docs/examples/terminal-shell-generated-output.md).
 3. Follow the [five-minute reviewer guide](docs/tester-guide.md).
 
 ![60-second offline alert-to-report demo](img/aiagent/eks-reviewer-demo.gif)
@@ -29,6 +29,7 @@ A defensive training project that documents cloud security monitoring, threat hu
 | Portfolio evidence | Result |
 | --- | --- |
 | Stable release | 11 automated tests |
+| Current triage and evidence regression checks | 25 (11 existing + 14 additional) |
 | Offline evaluation | 3 scenarios passed |
 | Incident response summaries | 24 documented training summaries, including 8 historical drafts and a planned hunt |
 | Malware case studies | 6 |

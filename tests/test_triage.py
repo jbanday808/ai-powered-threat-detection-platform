@@ -59,5 +59,6 @@ def test_incident_report_can_be_generated(tmp_path, monkeypatch):
 
     report = report_path.read_text(encoding="utf-8")
     assert "# Incident Report" in report
-    assert "## Incident Summary" in report
+    assert "## Incident Response Summary" in report
+    assert "## The 5 Ws" in report
     assert "## Recommended Actions" in report

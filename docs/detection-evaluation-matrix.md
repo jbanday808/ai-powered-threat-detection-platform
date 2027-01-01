@@ -49,3 +49,13 @@ All examples are sanitized portfolio data; do not run any commands described ins
 - Are the next steps and human ownership appropriate?
 
 See the [five-minute reviewer guide](tester-guide.md) for the feedback workflow.
+
+## Additional triage regression coverage (unreleased)
+
+The refined triage changes add 14 local checks for literal evidence formatting, long-rule handling, source-tag review, explicit timezones, file fingerprints, training classifications, malformed/oversized records, independent batch processing and IR summary structure. An additional [synthetic credential-context record](../evaluation/fixtures/credential-alert-context.json) checks that T1003 remains a candidate and that the report does not infer successful credential theft. These are checks of the reporting workflow, not measurements of sensor detection accuracy. The three v0.1.0 evaluation results above remain unchanged.
+
+To run the additional checks from the repository root:
+
+```bash
+python3 -m unittest discover -s tests -p 'test_evidence_formatting.py' -v
+```

@@ -1,6 +1,6 @@
 # Incident Report: Container shell activity
 
-[IR report index](../../ai-triage/reports/README.md) · [Original generated report](terminal-shell-generated-output.md) · [Source alert](../../ai-triage/sample-alerts/terminal-shell-t1059.json)
+[IR report index](../../ai-triage/reports/README.md) · [Current generated draft](terminal-shell-current-report.md) · [Original generated report](terminal-shell-generated-output.md) · [Source alert](../../ai-triage/sample-alerts/terminal-shell-t1059.json)
 
 **Analyst:** Cyber Threat Hunter | Portfolio lab example
 
@@ -58,6 +58,6 @@ Attack disruption limits suspected harmful activity. This offline example does n
 
 ## Supporting evidence
 
-[Raw sample alert](../../ai-triage/sample-alerts/terminal-shell-t1059.json) · [Original generated report](terminal-shell-generated-output.md) · [Five-minute reviewer guide](../tester-guide.md) · [Detection Evaluation Matrix](../detection-evaluation-matrix.md)
+[Raw sample alert](../../ai-triage/sample-alerts/terminal-shell-t1059.json) · [Current generated draft](terminal-shell-current-report.md) · [Original generated report](terminal-shell-generated-output.md) · [Five-minute reviewer guide](../tester-guide.md) · [Detection Evaluation Matrix](../detection-evaluation-matrix.md)
 
 **Evidence handling:** This is the single formatted analyst summary of a synthetic alert. The exact original generated output is preserved separately; it is not an additional incident. No model execution, cloud deployment or autonomous incident response was performed.

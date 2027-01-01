@@ -16,7 +16,7 @@ No AWS account, cloud credentials, cluster, Docker deployment, or malware execut
 
 [Open the sample alert](../ai-triage/sample-alerts/terminal-shell-t1059.json). This lab example represents a shell observed in a container. It is not evidence of a real incident. Review the alert ID, time, workload, image, reported user, and parent process. The input can support investigation but does not establish who authorized the activity or whether the workload was compromised.
 
-Read the [current incident response summary](examples/terminal-shell-review.md), then compare its findings and the [original generated report](examples/terminal-shell-generated-output.md) with the sample JSON. Use the 5 Ws to identify what is known and what is missing. The [eight historical report summaries](../ai-triage/reports/README.md) are also available.
+Read the [current incident response summary](examples/terminal-shell-review.md), then compare its findings, [refined generated draft](examples/terminal-shell-current-report.md) and [original generated report](examples/terminal-shell-generated-output.md) with the sample JSON. Use the 5 Ws to identify what is known and what is missing. The [eight historical report summaries](../ai-triage/reports/README.md) are also available.
 
 ## 3. Reproduce locally (optional)
 
@@ -40,7 +40,7 @@ To try the remaining included alert files without writing reports:
 python3 ai-triage/triage.py --no-report
 ```
 
-The script labels absent fields and limits potentially long displayed values. Retain the source JSON as the original evidence; the report is a derived summary.
+The helper labels missing evidence, preserves printable spacing in recorded commands, rejects ambiguous JSON and records a SHA-256 fingerprint. It uses source-provided candidate tags; review suggestions are not confirmed detections. Retain the source JSON as original evidence. For an authorized training record copied outside the bundled fixtures, explicitly use `--lab`; otherwise no incident category is assigned automatically.
 
 ## 4. Evaluate the result
 
