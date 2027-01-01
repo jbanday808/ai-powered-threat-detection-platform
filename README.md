@@ -15,16 +15,16 @@ The current local triage engine uses rule-based Python. AI model enrichment is p
 ## Try It in Five Minutes (No AWS Required)
 
 1. Read the [sample security alert](ai-triage/sample-alerts/terminal-shell-t1059.json).
-2. Compare it with the [example incident response summary](docs/examples/terminal-shell-review.md), the [current generated report](docs/examples/terminal-shell-current-report.md), and the [original generated report](docs/examples/terminal-shell-generated-report.md).
+2. Compare it with the [example incident response summary](docs/examples/terminal-shell-review.md) and its [refined generated report](docs/examples/terminal-shell-current-report.md). The [original v0.1.0 output](docs/examples/terminal-shell-generated-report.md) is preserved.
 3. Watch the demo or reproduce the report using the [reviewer guide](docs/tester-guide.md).
 
-From a local checkout with Python 3.12:
+Review the sample locally with Python 3.12:
 
 ```bash
 python3 ai-triage/triage.py --no-report ai-triage/sample-alerts/terminal-shell-t1059.json
 ```
 
-The local workflow reads JSON and prints a reviewable analysis; no AWS account, cloud deployment, credentials, Kubernetes cluster or external model API is required. Reports are drafts for human review, not confirmation of compromise or automated remediation.
+No AWS account, cloud deployment, credentials or AI model API is needed. Reports remain drafts for human review.
 
 ### 60-second offline demo
 
@@ -36,8 +36,9 @@ The local workflow reads JSON and prints a reviewable analysis; no AWS account, 
 | --- | ---: |
 | [GitHub Actions workflows](.github/workflows/) | 5 |
 | [Automated tests in v0.1.0](tests/) | 11 |
-| [Automated tests including unreleased evidence formatting checks](tests/) | 14 |
-| [Sample alerts](ai-triage/sample-alerts/) | 3 |
+| [Current triage and evidence regression checks](tests/) | 25 (11 existing + 14 additional) |
+| [Original sample alerts](ai-triage/sample-alerts/) | 3 |
+| [Additional credential-context evaluation](evaluation/fixtures/credential-alert-context.json) | 1 |
 | [Historical alert IR summaries](ai-triage/reports/) | 8 |
 | [Case-study IR summaries](case-studies/README.md) | 6 |
 | [Malware investigation case studies](#case-studies) | 6 |

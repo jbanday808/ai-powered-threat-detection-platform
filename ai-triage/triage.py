@@ -1,364 +1,468 @@
 #!/usr/bin/env python3
-"""Simple Falco alert triage helper.
-
-This script reads Falco-style JSON alerts, extracts useful security context,
-maps alerts to MITRE ATT&CK where possible, and prints a concise triage summary.
-It is intentionally lightweight so the workflow is easy to review in a portfolio.
-"""
-
+"""Review local Falco-style JSON alerts. No command execution, network, or model calls."""
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
+import math
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-
-# Step 1: Locate the included example alerts and the default report folder.
-DEFAULT_ALERT_DIR = Path(__file__).resolve().parent / "sample-alerts"
-REPORT_DIR = Path(__file__).resolve().parent / "reports"
-
-# Keep short descriptions of the candidate threat techniques available to the reviewer.
+# Step 1: Set safe input limits and locate bundled training examples.
+ROOT = Path(__file__).resolve().parent
+DEFAULT_ALERT_DIR = ROOT / "sample-alerts"
+EVALUATION_DIR = ROOT.parent / "evaluation" / "fixtures"
+REPORT_DIR = ROOT / "reports"
+MAX_ALERT_BYTES = 4 * 1024 * 1024
+MAX_DISPLAY = 512
+MAX_TECHNIQUES = 32
+HST = timezone(timedelta(hours=-10), "HST")
+CAT_GUIDE = "https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf"
+TECHNIQUE_TAG = re.compile(r"T\d{4}(?:\.\d{3})?\Z", re.ASCII)
+MARKDOWN_PUNCTUATION = re.compile(r"([\\`*_{}\[\]()#!|~+.\-])")
+RULE_SHELL = re.compile(r"\b(?:shell|exec)\b", re.IGNORECASE)
+RULE_CONFIG = re.compile(r"\b(?:write|configuration)\b|/etc\b", re.IGNORECASE)
+RULE_CREDENTIAL = re.compile(r"\b(?:shadow|credential|password)\b", re.IGNORECASE)
+BACKTICKS = re.compile(r"`+")
 TECHNIQUE_DETAILS = {
     "T1059": {
         "name": "Command and Scripting Interpreter",
-        "description": "Adversaries may abuse command-line shells to execute commands.",
+        "description": "Reported interpreter activity needs authorization and context.",
+        "focus": "shell",
     },
     "T1037": {
         "name": "Boot or Logon Initialization Scripts",
-        "description": "Adversaries may modify startup or system configuration paths for persistence.",
+        "description": "A file write alone does not establish startup or persistence behavior.",
+        "focus": "configuration",
+    },
+    "T1003": {
+        "name": "OS Credential Dumping",
+        "description": "A credential-related access alert does not establish successful credential theft.",
+        "focus": "credential",
+    },
+    "T1609": {
+        "name": "Container Administration Command",
+        "description": "Review administrative workload activity against independent audit records.",
+        "focus": "shell",
+    },
+    "T1078": {
+        "name": "Valid Accounts",
+        "description": "Account misuse requires identity and authorization evidence.",
+        "focus": "identity",
     },
 }
+UNKNOWN_TECHNIQUE = {
+    "name": "Unverified technique",
+    "description": "No known local mapping; an analyst must validate the alert tag.",
+    "focus": "",
+}
+FIELDS = {
+    "namespace": "k8s.ns.name",
+    "pod": "k8s.pod.name",
+    "container": "container.name",
+    "container_id": "container.id",
+    "image_repository": "container.image.repository",
+    "image_tag": "container.image.tag",
+    "user": "user.name",
+    "user_uid": "user.uid",
+    "process": "proc.name",
+    "parent": "proc.pname",
+    "file_path": "fd.name",
+}
+REVIEW_FIELDS = ("alert_id", "time", "namespace", "pod", "container", "image_repository", "user", "parent")
+
+# Step 2: Read each file once, check structure, and retain its exact SHA-256 fingerprint.
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON key; source alert is ambiguous.")
+        result[key] = value
+    return result
 
 
-# Step 2: Read the alert file and check that required data structures are valid.
-def load_alert(path: Path) -> dict[str, Any]:
-    """Load one alert JSON file from disk."""
-    with path.open("r", encoding="utf-8") as alert_file:
-        alert = json.load(alert_file)
+def _invalid_constant(_: str) -> None:
+    raise ValueError("Non-finite JSON number is not supported.")
+
+
+def _finite_float(value: str) -> float:
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("Non-finite JSON number is not supported.")
+    return number
+
+
+def _read_alert(path: Path) -> tuple[dict[str, Any], str]:
+    with path.open("rb") as source:
+        raw = source.read(MAX_ALERT_BYTES + 1)
+    if len(raw) > MAX_ALERT_BYTES:
+        raise ValueError("Alert exceeds the 4 MiB local-review limit.")
+    try:
+        alert = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=_unique_object,
+                           parse_constant=_invalid_constant, parse_float=_finite_float)
+    except RecursionError as error:
+        raise ValueError("Alert contains excessively nested JSON.") from error
     if not isinstance(alert, dict):
         raise ValueError("Alert must be a JSON object.")
     if not isinstance(alert.get("output_fields", {}), dict):
         raise ValueError("output_fields must be a JSON object.")
     if not isinstance(alert.get("tags", []), list):
         raise ValueError("tags must be a JSON array.")
-    return alert
+    return alert, hashlib.sha256(raw).hexdigest()
 
 
-def display_value(value: Any, default: str = "Not provided") -> str:
-    """Render input metadata as plain, single-line text, never as instructions."""
-    if not isinstance(value, (str, int, float)) or isinstance(value, bool):
+def load_alert(path: Path) -> dict[str, Any]:
+    """Load and validate one alert, without interpreting its contents as commands."""
+    return _read_alert(path)[0]
+
+
+# Step 3: Keep the full input for matching; bound and escape only the displayed text.
+def _scalar(value: Any) -> str | None:
+    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+        return None
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    return str(value)
+
+
+def display_value(value: Any, default: str = "Not provided", *, preserve_outer: bool = False) -> str:
+    """Render a single line, preserving printable spaces and showing control characters safely."""
+    raw = _scalar(value)
+    if raw is None:
         return default
-    printable = "".join(char if char.isprintable() else " " for char in str(value))
-    result = printable.strip()  # Preserve repeated interior spaces in evidence.
-    return (result[:512] + " [truncated]" if len(result) > 512 else result) or default
+    raw = raw if preserve_outer else raw.strip()
+    if not raw.strip():
+        return default
+    # Avoid walking or normalizing the remainder of large inputs for display.
+    clipped = raw[:MAX_DISPLAY]
+    printable = clipped if clipped.isprintable() else "".join(
+        char if char.isprintable() else f"\\u{ord(char):04x}" for char in clipped
+    )
+    return printable + (" [truncated]" if len(raw) > MAX_DISPLAY else "")
 
 
 def markdown_text(value: str) -> str:
-    """Escape input text so report fields are not interpreted as Markdown."""
-    return re.sub(r"([\\`*_{}\[\]()#!|~+.\-])", lambda match: chr(92) + match.group(0), html.escape(value, quote=False))
+    """Prevent input from turning into Markdown formatting, links, or HTML."""
+    return MARKDOWN_PUNCTUATION.sub(lambda match: "\\" + match.group(0), html.escape(value, quote=False))
 
 
 def markdown_evidence(value: str) -> str:
-    """Use a text code fence so rendered evidence retains interior spacing."""
-    longest = max((len(run) for run in re.findall(r"`+", value)), default=0)
+    """Fence literal evidence separately, keeping spaces and backticks visible."""
+    longest = max((len(run) for run in BACKTICKS.findall(value)), default=0)
     fence = "`" * max(3, longest + 1)
     return f"{fence}text\n{value}\n{fence}"
 
 
+# Step 4: Recognize source-provided technique IDs and review-focused context.
+def extract_techniques(alert: dict[str, Any]) -> tuple[str, ...]:
+    """Return unique, well-formed source tags in their original order; never invent a tag."""
+    return tuple(dict.fromkeys(tag for tag in alert.get("tags", [])
+                               if isinstance(tag, str) and TECHNIQUE_TAG.fullmatch(tag)))
+
+
 def extract_technique(alert: dict[str, Any]) -> str:
-    """Find the first MITRE ATT&CK technique ID in the alert tags."""
-    tags = alert.get("tags", [])
-    for tag in tags:
-        if isinstance(tag, str) and tag.startswith("T") and tag[1:].isdigit():
-            return tag
-    return "Unknown"
+    """Keep the first source tag available for older review callers."""
+    return next(iter(extract_techniques(alert)), "Unknown")
 
 
-# Step 3: Turn the available evidence into a readable summary. The observed command is text, not an action to execute.
-def build_summary(alert: dict[str, Any], technique: str) -> str:
-    """Create a short human-readable summary from Falco alert fields."""
-    context = alert_context(alert)
-    rule = context["rule"]
-    priority = context["severity"]
-    namespace = context["namespace"]
-    pod = context["pod"]
-    command = context["command"]
+def technique_details(tag: str) -> dict[str, str]:
+    if tag in TECHNIQUE_DETAILS:
+        return TECHNIQUE_DETAILS[tag]
+    if "." in tag and tag.split(".", 1)[0] in TECHNIQUE_DETAILS:
+        parent = TECHNIQUE_DETAILS[tag.split(".", 1)[0]]
+        return {
+            "name": "Unverified sub-technique",
+            "description": f"Parent family: {parent['name']}; validate the exact sub-technique.",
+            "focus": parent["focus"],
+        }
+    return UNKNOWN_TECHNIQUE
 
+
+def review_focus(alert: dict[str, Any], techniques: tuple[str, ...]) -> tuple[list[str], list[str]]:
+    """Use complete rule text and source tags for review suggestions, never final attribution."""
+    rule = _scalar(alert.get("rule")) or ""
+    tag_focus = {technique_details(tag)["focus"] for tag in techniques} - {""}
+    rule_focus: set[str] = set()
+    # More specific file or credential rules take precedence over a generic shell term.
+    if RULE_CREDENTIAL.search(rule):
+        rule_focus.add("credential")
+    elif RULE_CONFIG.search(rule):
+        rule_focus.add("configuration")
+    elif RULE_SHELL.search(rule):
+        rule_focus.add("shell")
+    focuses = tag_focus | rule_focus
+    notes = []
+    if rule_focus and tag_focus and rule_focus.isdisjoint(tag_focus):
+        notes.append("Rule wording and mapped tags point to different review areas; validate the mapping.")
+    if not techniques:
+        notes.append("No well-formed ATT&CK technique was supplied in the source tags.")
+    if any(technique_details(tag)["name"].startswith("Unverified") for tag in techniques):
+        notes.append("One or more source tags need analyst verification.")
+    if rule_focus == {"shell"} and "T1609" not in techniques:
+        notes.append("Container administration context (T1609) may be relevant only if independently corroborated; not assigned.")
+    return sorted(focuses), notes
+
+
+# Step 5: Extract workload metadata once and flag missing evidence.
+def alert_context(alert: dict[str, Any]) -> dict[str, str]:
+    fields = alert.get("output_fields", {})
+    return {
+        "rule": display_value(alert.get("rule"), "Unknown"),
+        "severity": display_value(alert.get("priority"), "UNKNOWN"),
+        "alert_id": display_value(alert.get("uuid")),
+        "time": display_value(alert.get("time")),
+        "source": display_value(alert.get("source")),
+        "command": display_value(fields.get("proc.cmdline"), preserve_outer=True),
+        **{name: display_value(fields.get(key)) for name, key in FIELDS.items()},
+    }
+
+
+def readable_event_time(raw: str | None) -> str:
+    """Show UTC and Hawaii time only for an explicit, timezone-aware source timestamp."""
+    if raw is None:
+        return "Not provided"
+    try:
+        stamp = datetime.fromisoformat(raw)
+        if stamp.tzinfo is None or stamp.utcoffset() is None:
+            return "Not established (source timestamp lacks timezone)"
+        utc = stamp.astimezone(timezone.utc)
+        hst = stamp.astimezone(HST)
+        return f"{utc:%Y-%m-%d %H:%M:%S} UTC ({hst:%Y-%m-%d %H:%M:%S} HST)"
+    except (ValueError, OverflowError):
+        return "Not established (source timestamp requires validation)"
+
+
+def build_summary(alert: dict[str, Any], technique: str, context: dict[str, str] | None = None,
+                  techniques: tuple[str, ...] = ()) -> str:
+    """Describe the source, with literal command evidence kept in its separate field."""
+    ctx = alert_context(alert) if context is None else context
     return (
-        f"{priority} alert from rule '{rule}' in pod '{pod}' "
-        f"within namespace '{namespace}'. Observed command: {command}. "
-        f"Candidate MITRE ATT&CK technique from alert tags: {technique}."
+        f"{ctx['severity']} alert from rule '{ctx['rule']}' in pod '{ctx['pod']}' "
+        f"within namespace '{ctx['namespace']}'. See Command Observed for the recorded text. "
+        f"Candidate MITRE ATT&CK technique(s) from alert tags: {', '.join(techniques) or technique}. "
+        "Unauthorized activity has not been confirmed."
     )
 
 
-# Step 4: Describe why the alert may need investigation without confirming an incident.
-def risk_assessment(alert: dict[str, Any], technique: str) -> str:
-    """Explain the risk in plain language for analyst and stakeholder review."""
-    priority = display_value(alert.get("priority"), "UNKNOWN").upper()
-
-    if technique == "T1059":
-        return (
-            f"{priority} alert priority: shell or exec activity inside a container may indicate "
-            "hands-on-keyboard access, troubleshooting activity, or unauthorized command execution."
-        )
-    if technique == "T1037":
-        return (
-            f"{priority} alert priority: writes under /etc may indicate configuration tampering, "
-            "persistence preparation, or an unexpected change to a sensitive system path."
-        )
-    return (
-        f"{priority} alert priority: the alert should be reviewed because the behavior was unusual "
-        "or did not include a known MITRE ATT&CK mapping."
-    )
+def risk_assessment(alert: dict[str, Any], technique: str,
+                    focus: list[str] | None = None) -> str:
+    """Describe potential review needs without calculating a false risk score."""
+    priority = display_value(alert.get("priority"), "UNKNOWN")
+    areas = review_focus(alert, (technique,) if technique != "Unknown" else ())[0] if focus is None else focus
+    descriptions = {
+        "shell": "shell or exec activity may be expected troubleshooting or unauthorized activity",
+        "configuration": "a reported configuration write may need maintenance or baseline validation",
+        "credential": "credential-related activity needs authorization and access review",
+        "identity": "account activity requires independent identity and authorization evidence",
+    }
+    reasons = [descriptions[area] for area in areas]
+    return f"{priority} alert priority: " + ("; ".join(reasons) if reasons else
+        "the observed behavior requires further review") + ". No compromise is established by this alert."
 
 
-def recommended_actions(alert: dict[str, Any], technique: str) -> list[str]:
-    """Generate practical response actions based on the mapped technique."""
-    rule = display_value(alert.get("rule"), "").lower()
-
+def recommended_actions(alert: dict[str, Any], technique: str,
+                        focus: list[str] | None = None) -> list[str]:
+    """Suggest read-only investigation and human approval; never execute a response."""
+    areas = review_focus(alert, (technique,) if technique != "Unknown" else ())[0] if focus is None else focus
     actions = [
         "Review the affected pod, namespace, container image, and user context.",
         "Validate whether the activity was expected administrative behavior.",
         "Preserve relevant logs and alert details for investigation.",
     ]
-
-    if technique == "T1059" or "shell" in rule or "exec" in rule:
-        actions.extend(
-            [
-                "Identify who initiated the shell or exec session.",
-                "Check for follow-on commands, privilege escalation, or lateral movement.",
-                "If unauthorized activity is confirmed, escalate containment options to the authorized incident owner.",
-            ]
-        )
-    elif technique == "T1037" or "/etc" in rule:
-        actions.extend(
-            [
-                "Review the file path that was modified and compare it with the expected baseline.",
-                "Inspect the container image and deployment configuration for unauthorized changes.",
-                "If tampering is confirmed, coordinate recovery from a trusted image with the authorized workload owner.",
-            ]
-        )
-    else:
+    if "shell" in areas:
+        actions.append("Identify the initiating identity using approved audit and activity records.")
+    if "configuration" in areas:
+        actions.append("Compare the reported change with approved deployment records and the expected baseline.")
+    if "credential" in areas:
+        actions.append("Review whether access was authorized and whether independent evidence establishes exposure.")
+    if "identity" in areas:
+        actions.append("Corroborate the account identity, authorization and related authentication records.")
+    if not areas:
         actions.append("Escalate to a security analyst if the behavior cannot be explained.")
-
+    actions.append("If unauthorized activity is confirmed, refer response options to the authorized incident owner.")
     return actions
 
 
-# Step 5: Collect workload and process details, keeping missing information explicit.
-def alert_context(alert: dict[str, Any]) -> dict[str, str]:
-    """Normalize common Falco fields so reports stay easy to build."""
-    output_fields = alert.get("output_fields", {})
+# Step 6: Analyze one record, preserving provenance and separating factual gaps from conclusions.
+def analyze_alert(path: Path, *, lab: bool = False) -> dict[str, Any]:
+    alert, sha256 = _read_alert(path)
+    context = alert_context(alert)
+    techniques = extract_techniques(alert)
+    primary = next(iter(techniques), "Unknown")
+    focus, notes = review_focus(alert, techniques)
+    if len(techniques) > MAX_TECHNIQUES:
+        notes.append(f"{len(techniques) - MAX_TECHNIQUES} additional candidate tags omitted from display; review the original JSON.")
+    time_label = readable_event_time(_scalar(alert.get("time")))
+    missing = [field for field in REVIEW_FIELDS if context[field] == "Not provided"]
+    if time_label.startswith("Not established") and "time" not in missing:
+        missing.append("time (unverified)")
+    # Only known bundled examples or an explicit reviewer declaration are classified as training.
+    training = lab or path.resolve().parent in (DEFAULT_ALERT_DIR, EVALUATION_DIR)
     return {
-        "rule": display_value(alert.get("rule"), "Unknown"),
-        "severity": display_value(alert.get("priority"), "UNKNOWN"),
-        "namespace": display_value(output_fields.get("k8s.ns.name")),
-        "pod": display_value(output_fields.get("k8s.pod.name")),
-        "command": display_value(output_fields.get("proc.cmdline")),
-        "alert_id": display_value(alert.get("uuid")),
-        "time": display_value(alert.get("time")),
-        "source": display_value(alert.get("source")),
-        "container": display_value(output_fields.get("container.name")),
-        "image_repository": display_value(output_fields.get("container.image.repository")),
-        "image_tag": display_value(output_fields.get("container.image.tag")),
-        "user": display_value(output_fields.get("user.name")),
-        "parent": display_value(output_fields.get("proc.pname")),
-        "file_path": display_value(output_fields.get("fd.name")),
+        "path": path, "alert": alert, "context": context, "technique": primary,
+        "techniques": techniques[:MAX_TECHNIQUES], "technique_details": technique_details(primary),
+        "summary": build_summary(alert, primary, context, techniques[:MAX_TECHNIQUES]),
+        "risk": risk_assessment(alert, primary, focus),
+        "actions": recommended_actions(alert, primary, focus),
+        "focus": focus, "mapping_notes": notes, "missing": missing,
+        "sha256": sha256, "event_time": time_label, "training": training,
     }
 
 
-# Step 6: Bring the source alert, context, candidate mapping and analyst recommendations together.
-def analyze_alert(path: Path) -> dict[str, Any]:
-    """Load one alert and calculate all derived triage fields."""
-    alert = load_alert(path)
-    technique = extract_technique(alert)
-    details = TECHNIQUE_DETAILS.get(
-        technique,
-        {
-            "name": "Unverified technique",
-            "description": "No known local mapping; an analyst must validate the alert tag.",
-        },
-    )
-
-    return {
-        "path": path,
-        "alert": alert,
-        "context": alert_context(alert),
-        "technique": technique,
-        "technique_details": details,
-        "summary": build_summary(alert, technique),
-        "risk": risk_assessment(alert, technique),
-        "actions": recommended_actions(alert, technique),
-    }
-
-
-# Step 7: Prepare the results for viewing in the terminal.
+# Step 7: Present concise terminal output; keep hostile/long input bounded as data.
 def triage_output(analysis: dict[str, Any]) -> str:
-    """Build the console triage output for one alert."""
-    path = analysis["path"]
-    context = analysis["context"]
-    technique = analysis["technique"]
-    details = analysis["technique_details"]
-
+    ctx = analysis["context"]
+    tags = analysis["techniques"] or ("Unknown",)
     lines = [
-        f"## Alert Triage: {path.name}",
-        "",
-        f"- Rule: {context['rule']}",
-        f"- Severity: {context['severity']}",
-        f"- MITRE ATT&CK: {technique} - {details['name']}",
-        f"- Technique Context: {details['description']}",
-        f"- Alert ID: {context['alert_id']}",
-        f"- Event time: {context['time']}",
-        f"- Workload: {context['namespace']} / {context['pod']}",
-        f"- Container: {context['container']}",
-        f"- Image: {context['image_repository']} (tag: {context['image_tag']})",
-        f"- User / parent process: {context['user']} / {context['parent']}",
-        "- Disposition: Pending human review; alert alone does not prove compromise.",
-        "",
-        "### Summary",
-        "",
-        analysis["summary"],
-        "",
-        "### Recommended Actions",
-        "",
+        f"## Alert Triage: {display_value(analysis['path'].name)}", "",
+        f"- Rule: {ctx['rule']}", f"- Severity: {ctx['severity']} (source priority)",
+        "- MITRE ATT&CK: " + ", ".join(f"{tag} - {technique_details(tag)['name']}" for tag in tags),
+        f"- Alert ID: {ctx['alert_id']}", f"- Event time: {analysis['event_time']}",
+        f"- Workload: {ctx['namespace']} / {ctx['pod']}",
+        f"- Container: {ctx['container']}",
+        f"- Image: {ctx['image_repository']} (tag: {ctx['image_tag']})",
+        f"- User / parent process: {ctx['user']} / {ctx['parent']}",
+        f"- Command observed (text only): {ctx['command']}",
+        f"- Source SHA-256: {analysis['sha256']}",
+        "- Missing review fields: " + (", ".join(analysis["missing"]) or "None of the listed fields"),
+        "- Disposition: Pending human review; alert alone does not prove compromise.", "",
+        "### Summary", "", analysis["summary"], "", "### Recommended Actions", "",
+        *(f"- {action}" for action in analysis["actions"]), "",
     ]
-
-    for action in analysis["actions"]:
-        lines.append(f"- {action}")
-
-    lines.append("")
     return "\n".join(lines)
 
 
-# Step 8: Prepare a draft report that a human analyst can review.
+# Step 8: Create the requested IR summary and 5 Ws; classification remains human-reviewed.
 def report_markdown(analysis: dict[str, Any]) -> str:
-    """Create a Markdown incident report with the required report sections."""
-    context = analysis["context"]
-    technique = analysis["technique"]
-    details = analysis["technique_details"]
-
+    ctx = analysis["context"]
+    esc = markdown_text
+    category = f"Container runtime security, {esc(ctx['severity'])} source alert priority. "
+    if analysis["training"]:
+        category += f"[CAT 0: Training and Exercises]({CAT_GUIDE}#page=51) applies to this training review. "
+    else:
+        category += "Incident category not assigned; analyst verification required. "
+    category += (f"[CAT 9: Explained Anomaly (Event)]({CAT_GUIDE}#page=53) is illustrative only if further "
+                 "investigation establishes non-malicious activity and no other category applies.")
+    tags = analysis["techniques"] or ("Unknown",)
     lines = [
-        "# Incident Report",
-        "",
-        "## Incident Summary",
-        "",
-        markdown_text(analysis["summary"]),
-        "",
-        "## Severity",
-        "",
-        markdown_text(context["severity"]) + " (source alert priority; not a confirmed incident severity)",
-        "",
-        "## MITRE ATT&CK Technique",
-        "",
-        f"{technique} - {details['name']} (candidate mapping from the alert)",
-        "",
-        "## Detection Rule",
-        "",
-        markdown_text(context["rule"]),
-        "",
-        "## Namespace",
-        "",
-        markdown_text(context["namespace"]),
-        "",
-        "## Pod",
-        "",
-        markdown_text(context["pod"]),
-        "",
-        "## Command Observed",
-        "",
-        markdown_evidence(context["command"]),
-        "",
-        "## Evidence Context",
-        "",
-        f"- Alert ID: {markdown_text(context['alert_id'])}",
-        f"- Event time: {markdown_text(context['time'])}",
-        f"- Source: {markdown_text(context['source'])}",
-        f"- Container: {markdown_text(context['container'])}",
-        f"- Image repository: {markdown_text(context['image_repository'])}",
-        f"- Image tag: {markdown_text(context['image_tag'])}",
-        f"- Reported process user: {markdown_text(context['user'])}",
-        f"- Parent process: {markdown_text(context['parent'])}",
-        f"- Observed file path: {markdown_text(context['file_path'])}",
-        "",
-        "## Risk Assessment",
-        "",
-        markdown_text(analysis["risk"]),
-        "",
-        "## Evidence Gaps and Disposition",
-        "",
+        "# Incident Report", "", "**Analyst:** Cyber Threat Hunter | Draft for human review", "",
+        "## Incident Response Summary", "",
+        f"**Category:** {category}", "",
+        f"**Summary:** Event time: {esc(analysis['event_time'])}. {esc(analysis['summary'])}", "",
+        "**What is an incident report?** A written record of a security investigation and its findings.", "",
+        "**How to read the results:** The source alert and generated report describe the same evidence. "
+        "Neither proves compromise without additional validation.", "",
+        "## The 5 Ws", "",
+        f"- **Who:** Cyber Threat Hunter; reported process user: {esc(ctx['user'])}. Initiating identity is not verified.",
+        f"- **What:** {esc(ctx['rule'])}; source-provided candidate technique(s): {', '.join(tags)}.",
+        f"- **When:** {esc(analysis['event_time'])}.",
+        f"- **Where:** Namespace {esc(ctx['namespace'])}; pod {esc(ctx['pod'])}; container {esc(ctx['container'])}.",
+        "- **Why:** Determine whether reported activity was authorized or requires investigation.", "",
+        "## Evidence and limitations", "",
+        "| Check | Verified finding | Limitation |",
+        "|---|---|---|",
+        f"| Source alert | {esc(ctx['rule'])}; {esc(ctx['severity'])} source priority | Alert alone does not confirm an incident. |",
+        f"| Workload | {esc(ctx['namespace'])} / {esc(ctx['pod'])} | Workload ownership and activity authorization require verification. |",
+        f"| Time | {esc(analysis['event_time'])} | Source time is not an independently corroborated incident timeline. |",
+        f"| Candidate mapping | {', '.join(tags)} | Tags describe candidate techniques; adversary behavior is unconfirmed. |",
+        "| Provenance | Source file SHA-256 recorded below | A fingerprint verifies file identity, not authenticity or impact. |",
+        "| Response | Local draft prepared | No containment, restart, or deployment has been performed. |", "",
+        "## Severity", "", esc(ctx["severity"]) + " (source alert priority; not a confirmed incident severity)", "",
+        "## MITRE ATT&CK Technique", "",
+        *(f"- {tag} - {technique_details(tag)['name']} (candidate mapping from the alert)" for tag in tags),
+        *(f"- {esc(note)}" for note in analysis["mapping_notes"]), "",
+        "## Detection Rule", "", esc(ctx["rule"]), "",
+        "## Namespace", "", esc(ctx["namespace"]), "",
+        "## Pod", "", esc(ctx["pod"]), "",
+        "## Command Observed", "", markdown_evidence(ctx["command"]), "",
+        "## Evidence Context", "",
+        f"- Source SHA-256: `{analysis['sha256']}`",
+        f"- Alert ID: {esc(ctx['alert_id'])}",
+        f"- Event time (source): {esc(ctx['time'])}",
+        f"- Source: {esc(ctx['source'])}",
+        f"- Container: {esc(ctx['container'])}",
+        f"- Container ID: {esc(ctx['container_id'])}",
+        f"- Image repository: {esc(ctx['image_repository'])}",
+        f"- Image tag: {esc(ctx['image_tag'])}",
+        f"- Reported process user: {esc(ctx['user'])}",
+        f"- Reported process UID: {esc(ctx['user_uid'])}",
+        f"- Process: {esc(ctx['process'])}",
+        f"- Parent process: {esc(ctx['parent'])}",
+        f"- Observed file path: {esc(ctx['file_path'])}", "",
+        "## Risk Assessment", "", esc(analysis["risk"]), "",
+        "## Evidence Gaps and Disposition", "",
         "- Disposition: Pending analyst review; this record alone does not establish compromise.",
+        "- Missing review fields: " + (", ".join(analysis["missing"]) or "None of the listed fields; authorization still unverified."),
         "- Confirm the activity owner and whether a change or maintenance window explains it.",
         "- Correlate independent telemetry and document unavailable evidence; do not infer missing facts.",
         "- No containment, restart, or deployment has been performed by this script.",
+        "- Display fields are bounded and non-printable characters are shown as escapes; preserve the original JSON for exact evidence.",
         "",
-        "## Recommended Actions",
-        "",
+        "**Disposition:** Inconclusive; pending analyst review. CAT 9 is not assigned.", "",
+        "**Next action:** Validate the activity owner and independent evidence before escalating any response.", "",
+        "**Handoff:** Training or authorized review draft; observed alert context recorded. Authorization and impact remain unverified.", "",
+        "## Recommended Actions", "", *(f"- {action}" for action in analysis["actions"]), "",
     ]
-
-    for action in analysis["actions"]:
-        lines.append(f"- {action}")
-
-    lines.append("")
     return "\n".join(lines)
 
 
-# Step 9: Save the report with a unique timestamp, when requested.
+# Step 9: Save a fresh report without overwriting an existing evidence file.
 def write_report(analysis: dict[str, Any], report_dir: Path | None = None) -> Path:
-    """Write one report file using a timestamped incident filename."""
     directory = REPORT_DIR if report_dir is None else report_dir
     directory.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-
-    # Microseconds keep filenames unique during multi-alert runs.
-    report_path = directory / f"incident-{timestamp}.md"
-    report_path.write_text(report_markdown(analysis), encoding="utf-8")
-    return report_path
+    rendered = report_markdown(analysis)
+    for attempt in range(100):
+        suffix = "" if attempt == 0 else f"-{attempt}"
+        report_path = directory / f"incident-{timestamp}{suffix}.md"
+        try:
+            with report_path.open("x", encoding="utf-8") as handle:
+                handle.write(rendered)
+            return report_path
+        except FileExistsError:
+            continue
+    raise OSError("Could not allocate a unique report name.")
 
 
 def alert_paths_from_args(args: list[str]) -> list[Path]:
-    """Use provided alert paths, or default to every JSON file in sample-alerts."""
-    if args:
-        return [Path(arg) for arg in args]
-    return sorted(DEFAULT_ALERT_DIR.glob("*.json"))
+    return [Path(arg) for arg in args] if args else sorted(DEFAULT_ALERT_DIR.glob("*.json"))
 
 
-# Step 10: Read the reviewer's options, including whether to create a report.
+# Step 10: Process the selected local alerts independently; report errors and continue the batch.
 def main() -> int:
-    """Entry point for command-line usage."""
     parser = argparse.ArgumentParser(description="Review local Falco-style JSON alerts without cloud access.")
     parser.add_argument("alerts", nargs="*", help="Alert JSON files (defaults to included examples)")
     parser.add_argument("--report-dir", type=Path, help="Directory for generated Markdown reports")
     parser.add_argument("--no-report", action="store_true", help="Print analysis only; do not write reports")
+    parser.add_argument("--lab", action="store_true", help="Explicitly designate input as authorized training data")
     args = parser.parse_args()
     if args.no_report and args.report_dir is not None:
         parser.error("--no-report and --report-dir cannot be combined")
-    alert_paths = alert_paths_from_args(args.alerts)
-
-    if not alert_paths:
+    paths = alert_paths_from_args(args.alerts)
+    if not paths:
         print("No alert JSON files found.", file=sys.stderr)
         return 1
-
-    # Review each selected alert locally; report input errors instead of continuing silently.
-    for path in alert_paths:
-        if not path.exists():
-            print(f"Alert file not found: {path}", file=sys.stderr)
-            return 1
+    failures = 0
+    for path in paths:
         try:
-            analysis = analyze_alert(path)
+            analysis = analyze_alert(path, lab=args.lab)
             report_path = None if args.no_report else write_report(analysis, args.report_dir)
         except (OSError, ValueError) as exc:
-            print(f"Unable to process {path.name}: {exc}", file=sys.stderr)
-            return 1
+            failures += 1
+            print(f"Unable to process {display_value(path.name)}: {display_value(str(exc))}", file=sys.stderr)
+            continue
         print(triage_output(analysis))
         if report_path is not None:
-            print(f"Generated report: {report_path}")
+            print(f"Generated report: {display_value(str(report_path))}")
         print()
-
-    return 0
+    if failures:
+        print(f"Review completed with {failures} input or report error(s).", file=sys.stderr)
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

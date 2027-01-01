@@ -1,34 +1,31 @@
 # Safety Notice
 
-This case study is for defensive malware analysis, detection engineering, and incident response documentation only.
+This AgentTesla case study is for authorized defensive malware analysis, detection engineering, training, and incident response documentation. It is not an instruction to execute malware or reproduce an attack.
 
-## Handling Rules
+## Safe evidence handling
 
-- Do not upload live malware samples to this repository.
-- Do not commit PCAPs, email samples, credentials, private keys, or sensitive customer data.
-- Do not include malware execution steps or instructions for reproducing compromise.
-- Store only sanitized screenshots, logs, reports, detections, and indicators.
-- Perform any malware analysis only in an isolated lab with no shared folders, no personal accounts, and no production access.
+| Keep private | Safe to publish |
+|---|---|
+| Original packet captures, email, malware samples, raw logs, and private evidence exports | Sanitized screenshots, defensive indicators, detection rules, and reports |
+| Credentials, tokens, private keys, usernames, hostnames, and customer or internal identifiers | Redacted evidence that preserves the relevant security finding |
+| Direct malware download locations and execution instructions | High-level threat descriptions and analyst response recommendations |
 
-## Safe Lab Practices
+## Review checklist
 
-- Use disposable virtual machines for malware analysis work.
-- Keep lab systems separated from home, school, business, and production networks.
-- Do not sign in with personal or work accounts from analysis systems.
-- Preserve evidence in a controlled location and sanitize it before publishing.
-- Share only defensive findings, detections, and high-level incident response lessons.
+1. Review the [incident response summary](../reports/incident-report.md) and [sanitized evidence](../evidence.md). No malware download or execution is required.
+2. Record only what the evidence supports. A detection or suspicious file name is not proof of credential theft or compromise.
+3. Preserve originals in approved private storage. Mask identifiers, credentials and sensitive URLs in the public copy; retain useful evidence such as timestamps and alert context.
+4. Check screenshots, text and Git changes for sensitive material before publishing. Never commit live malware or private evidence.
+5. If historical Git commits, tags or release archives contain exposed information, notify the authorized owner privately and plan any required credential rotation or history remediation. Do not assume a replacement on `main` removes earlier copies.
 
-## Repository Scope
+## Authorized lab boundaries
 
-The included Suricata, YARA, Splunk, and report files are intended to help defenders identify suspicious AgentTesla-style behavior. They are not intended to enable malware operation, delivery, persistence, or evasion.
+Separate any malware-analysis work from personal, workplace and production environments. Use only authorized isolated training systems, no personal accounts or shared folders, and follow the organization's evidence-handling and incident response policies.
 
-## Defensive Use
+## Defensive use
 
-Use this material to:
+- Review network observations, threat indicators, and defensive detections.
+- Map only supported behaviors to candidate MITRE ATT&CK techniques.
+- Document the 5 Ws, evidence limitations, disposition and recommended human-reviewed response.
 
-- Document incident response findings.
-- Build detection logic for DNS, HTTP, FTP, and file indicators.
-- Map observed activity to MITRE ATT&CK.
-- Practice safe reporting and portfolio presentation.
-
-If sensitive evidence is needed for private review, keep it outside the repository and follow the organization handling policy.
+For private security issues, follow the project's [security reporting policy](../../../SECURITY.md). Do not post secrets or unredacted evidence in public issues.
