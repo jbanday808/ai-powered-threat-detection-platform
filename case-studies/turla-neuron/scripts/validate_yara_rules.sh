@@ -6,6 +6,7 @@
 # Author: James Banday
 # Date: 2026-07-22
 
+# Step 1: Stop when a check fails rather than report an uncertain result.
 set -euo pipefail
 
 EXPECTED_SHA256="d1d7a96fcadc137e80ad866c838502713db9cdfe59939342b8e3beacf9c7fe29"
@@ -18,6 +19,7 @@ usage() {
     echo "Usage: $0 --rule FILE --sample FILE --output DIRECTORY [--force]" >&2
 }
 
+# Step 2: Read the selected detection rule, evidence file and output location.
 while (($#)); do
     case "$1" in
         --rule) [[ $# -ge 2 ]] || { usage; exit 2; }; rule=$2; shift 2 ;;
@@ -29,6 +31,7 @@ while (($#)); do
     esac
 done
 
+# Step 3: Check the inputs and required local analysis tools.
 [[ -n "$rule" && -n "$sample" && -n "$output" ]] || { echo "ERROR: --rule, --sample, and --output are required." >&2; usage; exit 2; }
 [[ -f "$rule" && ! -L "$rule" ]] || { echo "ERROR: Rule is not a regular non-symlink file: $rule" >&2; exit 1; }
 [[ -f "$sample" && ! -L "$sample" ]] || { echo "ERROR: Sample is not a regular non-symlink file: $sample" >&2; exit 1; }
@@ -36,9 +39,11 @@ for tool in yarac yara sha256sum; do
     command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: Required tool is unavailable; no package was installed: $tool" >&2; exit 1; }
 done
 
+# Step 4: Verify the supplied evidence matches the expected digital fingerprint.
 actual_sha256=$(sha256sum -- "$sample" | awk '{print tolower($1)}')
 [[ "$actual_sha256" == "$EXPECTED_SHA256" ]] || { echo "ERROR: Refusing scan because sample SHA-256 does not match the expected case sample." >&2; exit 1; }
 
+# Step 5: Prepare separate validation reports and protect existing files.
 mkdir -p -- "$output"
 compiled="$output/turla_neuron_v2.compiled"
 source_report="$output/turla_neuron_yara_source_scan.txt"
@@ -48,6 +53,7 @@ for path in "$compiled" "$source_report" "$compiled_report" "$negative_report"; 
     [[ ! -e "$path" || $force -eq 1 ]] || { echo "ERROR: Output exists; use --force: $path" >&2; exit 1; }
 done
 
+# Step 6: Check detection behavior using file-content analysis only; the sample is never launched.
 tmpdir=$(mktemp -d)
 trap 'rm -rf -- "$tmpdir"' EXIT
 yarac "$rule" "$tmpdir/turla_neuron_v2.compiled"
@@ -64,6 +70,7 @@ grep -q '^Turla_Neuron_Behavior ' "$tmpdir/source.txt" || { echo "ERROR: Behavio
 grep -q '^Turla_Neuron_Exact ' "$tmpdir/compiled.txt" || { echo "ERROR: Exact rule did not match compiled-rule scan." >&2; exit 1; }
 grep -q '^Turla_Neuron_Behavior ' "$tmpdir/compiled.txt" || { echo "ERROR: Behavior rule did not match compiled-rule scan." >&2; exit 1; }
 
+# Step 7: Store the validation results so the analyst can review them.
 mv -f -- "$tmpdir/turla_neuron_v2.compiled" "$compiled"
 mv -f -- "$tmpdir/source.txt" "$source_report"
 mv -f -- "$tmpdir/compiled.txt" "$compiled_report"

@@ -4,11 +4,13 @@ import importlib.util
 from pathlib import Path
 
 
+# Step 1: Locate the project, triage module and local sample-alert folder.
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 TRIAGE_PATH = PROJECT_ROOT / "ai-triage" / "triage.py"
 SAMPLE_ALERT_DIR = PROJECT_ROOT / "ai-triage" / "sample-alerts"
 
 
+# Step 2: Load the triage module for local testing.
 def load_triage_module():
     spec = importlib.util.spec_from_file_location("triage", TRIAGE_PATH)
     assert spec is not None
@@ -19,6 +21,7 @@ def load_triage_module():
     return triage
 
 
+# Step 3: Check that the required example alert files are present.
 def test_sample_alert_files_exist():
     sample_alerts = sorted(SAMPLE_ALERT_DIR.glob("*.json"))
 
@@ -27,6 +30,7 @@ def test_sample_alert_files_exist():
     assert (SAMPLE_ALERT_DIR / "write-under-etc-t1037.json").exists()
 
 
+# Step 4: Confirm the triage helper can process the bundled examples.
 def test_triage_can_process_sample_alerts():
     triage = load_triage_module()
     sample_alerts = sorted(SAMPLE_ALERT_DIR.glob("*.json"))
@@ -41,6 +45,7 @@ def test_triage_can_process_sample_alerts():
         assert "Recommended Actions" in output
 
 
+# Step 5: Confirm a draft report can be created in a separate test folder.
 def test_incident_report_can_be_generated(tmp_path, monkeypatch):
     triage = load_triage_module()
     monkeypatch.setattr(triage, "REPORT_DIR", tmp_path)

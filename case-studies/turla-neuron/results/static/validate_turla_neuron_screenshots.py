@@ -7,11 +7,13 @@ import re
 import sys
 
 
+# Step 1: Locate the existing case report, screenshot inventory and validation output.
 CASE_DIR = Path(__file__).resolve().parents[2]
 REPORT = CASE_DIR / "reports" / "incident-report.md"
 INVENTORY = CASE_DIR / "results" / "static" / "turla_neuron_screenshot_inventory.txt"
 OUTPUT = CASE_DIR / "results" / "static" / "turla_neuron_screenshot_validation.txt"
 
+# Define the expected screenshot evidence for the final report.
 REQUIRED_FINAL = [
     "TurlaNeuron_22_Dynamic_ZoneMap_Registry_Modifications.png",
     "TurlaNeuron_23_Noriben_Filtered_Timeline_Activity.png",
@@ -34,6 +36,7 @@ def show(items: list[str]) -> str:
     return ", ".join(items) if items else "None"
 
 
+# Step 2: Read the existing report and inventory; this script does not create new evidence.
 def main() -> int:
     report_text = REPORT.read_text(encoding="utf-8")
     inventory = [
@@ -47,11 +50,13 @@ def main() -> int:
         raise ValueError("Annex C heading is missing")
     annex = annex_tail.partition("## References")[0]
 
+    # Step 3: Identify the screenshots named in the report and evidence annex.
     body_refs = IMAGE_RE.findall(body)
     resolved = [(REPORT.parent / reference).resolve() for reference in body_refs]
     embedded_names = [path.name for path in resolved]
     annex_names = ANNEX_FILE_RE.findall(annex)
 
+    # Step 4: Compare the referenced files with the inventory and check their locations.
     broken_paths = [
         body_refs[index] for index, path in enumerate(resolved) if not path.is_file()
     ]
@@ -91,6 +96,7 @@ def main() -> int:
         and reference != f"../screenshots/{resolved[index].name}"
     ]
 
+    # Step 5: Combine any missing, duplicate or incorrect references into a validation result.
     failures = (
         broken_paths
         or outside_paths
@@ -108,6 +114,7 @@ def main() -> int:
     )
     result = "FAIL" if failures else "PASS"
 
+    # Step 6: Prepare the written validation report for the reviewer.
     lines = [
         "Turla Neuron Screenshot Validation",
         "==================================",

@@ -20,9 +20,11 @@ param(
     [switch]$Force
 )
 
+# Step 1: Configure evidence collection and stop on errors.
 $ErrorActionPreference = 'Stop'
 $ServiceName = 'MSExchangeService'
 
+# Step 2: Define how a report is saved without unintentionally replacing existing evidence.
 function Write-EvidenceFile {
     param(
         [Parameter(Mandatory = $true)][string]$Name,
@@ -35,20 +37,24 @@ function Write-EvidenceFile {
     $Content | Set-Content -LiteralPath $Path -Encoding UTF8 -Force:$Force
 }
 
+# Prepare a helper for collecting existing Windows service information.
 function Invoke-ReadOnlyNative {
     param([Parameter(Mandatory = $true)][string[]]$Arguments)
     $Text = & netsh.exe @Arguments 2>&1 | Out-String
     return "Command: netsh.exe $($Arguments -join ' ')`r`nExitCode: $LASTEXITCODE`r`n$Text"
 }
 
+# Step 3: Begin the authorized read-only evidence review.
 try {
     New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
 
+    # Record the current network adapter status.
     Write-EvidenceFile -Name 'network_adapter_state.txt' -Content (
         Get-NetAdapter | Select-Object Name, InterfaceDescription, Status, LinkSpeed |
             Format-List | Out-String
     )
 
+    # Step 4: Record relevant service and registry observations for analyst review.
     Write-EvidenceFile -Name 'msexchangeservice_state.txt' -Content (
         Get-CimInstance Win32_Service -Filter "Name='$ServiceName'" |
             Select-Object Name, DisplayName, State, StartMode, StartName, ServiceType, PathName |
@@ -72,6 +78,7 @@ try {
         }
     )
 
+    # Capture additional existing Windows configuration evidence.
     $ZoneMapKey = 'Registry::HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings\ZoneMap'
     Write-EvidenceFile -Name 'zonemap_registry_state.txt' -Content (
         if (Test-Path -LiteralPath $ZoneMapKey) {
@@ -83,6 +90,7 @@ try {
         }
     )
 
+    # Step 5: Record existing network and service state; this does not change the settings.
     Write-EvidenceFile -Name 'http_sys_service_state.txt' -Content (
         Invoke-ReadOnlyNative -Arguments @('http', 'show', 'servicestate', 'view=requestq', 'verbose=yes')
     )
@@ -99,6 +107,7 @@ try {
             Format-Table -AutoSize | Out-String
     )
 
+    # Step 6: Collect available Defender threat and detection records.
     Write-EvidenceFile -Name 'defender_threat_state.txt' -Content (
         if (Get-Command Get-MpThreat -ErrorAction SilentlyContinue) {
             Get-MpThreat | Format-List * | Out-String
@@ -114,6 +123,7 @@ try {
         }
     )
 
+    # Collect basic details about supplied installer artifacts, if available.
     if ($InstallerArtifactDirectory) {
         if (-not (Test-Path -LiteralPath $InstallerArtifactDirectory -PathType Container)) {
             throw "Installer artifact directory does not exist: $InstallerArtifactDirectory"
@@ -127,6 +137,7 @@ try {
         )
     }
 
+    # Step 7: Generate a digital fingerprint manifest for the collected evidence.
     $ManifestPath = Join-Path $OutputDirectory 'collection_sha256_manifest.txt'
     if ((Test-Path -LiteralPath $ManifestPath) -and -not $Force) {
         throw "Output exists; use -Force to replace it: $ManifestPath"
@@ -139,6 +150,7 @@ try {
             "$Hash  $($_.Name)"
         } | Set-Content -LiteralPath $ManifestPath -Encoding UTF8 -Force:$Force
 
+    # Step 8: Report the evidence location, or report a collection failure.
     Write-Host "Evidence collected without executing the sample: $OutputDirectory"
     exit 0
 } catch {

@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 
+# Step 1: Calculate a digital fingerprint to verify each evidence file.
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -26,6 +27,7 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+# Step 2: Read the analyst's selected case folder and report destination.
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--case-root", required=True, type=Path)
@@ -34,6 +36,7 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+# Step 3: Confirm the case folder exists and protect existing inventory reports.
 def main() -> int:
     args = parse_args()
     case_root = args.case_root.resolve()
@@ -47,6 +50,7 @@ def main() -> int:
     output.parent.mkdir(parents=True, exist_ok=True)
 
     rows: list[tuple[str, int, str, str, str]] = []
+    # Step 4: Review the case's existing files and collect basic metadata and fingerprints.
     for path in sorted(case_root.rglob("*"), key=lambda item: item.as_posix().lower()):
         if path.resolve() == output:
             continue
@@ -68,6 +72,7 @@ def main() -> int:
             )
         )
 
+    # Step 5: Save the inventory as a structured spreadsheet-friendly report.
     temporary = output.with_name(f".{output.name}.tmp.{os.getpid()}")
     try:
         with temporary.open("w", encoding="utf-8", newline="") as handle:
@@ -82,5 +87,6 @@ def main() -> int:
     return 0
 
 
+# Start the inventory procedure only when this script is run directly.
 if __name__ == "__main__":
     raise SystemExit(main())

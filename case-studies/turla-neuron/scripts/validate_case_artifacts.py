@@ -19,9 +19,11 @@ from pathlib import Path
 from urllib.parse import unquote
 
 EXPECTED_SHA256 = "d1d7a96fcadc137e80ad866c838502713db9cdfe59939342b8e3beacf9c7fe29"
+# Step 1: Identify references within existing Markdown reports.
 LINK_PATTERN = re.compile(r"!?\[[^\]]*]\(([^)]+)\)")
 
 
+# Step 2: Read the selected case folder and report location.
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--case-root", required=True, type=Path)
@@ -30,10 +32,12 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+# Check whether a referenced file stays inside the approved case folder.
 def inside(path: Path, root: Path) -> bool:
     return path == root or root in path.parents
 
 
+# Step 3: Confirm the folder exists and avoid unintended report replacement.
 def main() -> int:
     args = parse_args()
     root = args.case_root.resolve()
@@ -49,6 +53,7 @@ def main() -> int:
     failures: list[str] = []
     json_count = csv_count = markdown_count = link_count = 0
 
+    # Step 4: Review existing JSON, CSV and Markdown files for format and broken local links.
     for path in sorted(root.rglob("*")):
         if path.resolve() == output or path.is_symlink() or not path.is_file():
             if path.is_symlink():
@@ -92,6 +97,7 @@ def main() -> int:
                 elif not resolved.exists():
                     failures.append(f"Broken Markdown link: {path.relative_to(root)} -> {target}")
 
+    # Step 5: Check the required case records and their expected evidence references.
     required = [
         root / "reports" / "incident-report.md",
         root / "iocs" / "turla_neuron_iocs.md",
@@ -108,6 +114,7 @@ def main() -> int:
         if path.is_file() and EXPECTED_SHA256 not in path.read_text(encoding="utf-8-sig", errors="replace"):
             failures.append(f"Expected SHA-256 missing: {path.relative_to(root)}")
 
+    # Check for executable results that should not be included in the case evidence.
     executable_results = [
         path.relative_to(root).as_posix()
         for path in (root / "results").rglob("*.exe")
@@ -116,6 +123,7 @@ def main() -> int:
     if executable_results:
         failures.append(f"Executable found under results/: {', '.join(executable_results)}")
 
+    # Step 6: Prepare a summary of the validation checks and any issues.
     lines = [
         "Turla Neuron case-artifact validation",
         f"Case root: {root}",
@@ -128,6 +136,7 @@ def main() -> int:
     lines.extend(f"- {failure}" for failure in failures)
     lines.append(f"Final result: {'FAIL' if failures else 'PASS'}")
 
+    # Step 7: Save the validation report for analyst review.
     temporary = output.with_name(f".{output.name}.tmp.{os.getpid()}")
     try:
         temporary.write_text("\n".join(lines) + "\n", encoding="utf-8")

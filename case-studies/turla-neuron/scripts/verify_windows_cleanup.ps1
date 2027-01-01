@@ -21,9 +21,11 @@ param(
     [switch]$Force
 )
 
+# Step 1: Define the cleanup verification scope and stop on collection errors.
 $ErrorActionPreference = 'Stop'
 $ServiceName = 'MSExchangeService'
 
+# Step 2: Prepare text and structured reports without unintentionally overwriting earlier results.
 try {
     New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
     $TextPath = Join-Path $OutputDirectory 'cleanup_verification.txt'
@@ -34,6 +36,7 @@ try {
         }
     }
 
+    # Step 3: Review whether the selected indicators are still present. This script only checks existing state.
     $SamplePresent = Test-Path -LiteralPath $SamplePath -PathType Leaf
     $Service = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
     $ServicePresent = $null -ne $Service
@@ -41,6 +44,7 @@ try {
     $HttpState = & netsh.exe http show servicestate view=requestq verbose=yes 2>&1 | Out-String
     $ListenerAssociationPresent = $HttpState -match [regex]::Escape($ServiceName)
 
+    # Step 4: Review available Defender threat records.
     $ActiveThreats = @()
     if (Get-Command Get-MpThreat -ErrorAction SilentlyContinue) {
         $ActiveThreats = @(Get-MpThreat | Where-Object { $_.IsActive -eq $true })
@@ -49,6 +53,7 @@ try {
         $_.ThreatName -eq 'Trojan:MSIL/DarkNeuron.B!dha'
     }).Count -gt 0
 
+    # Step 5: Combine the observations into a scoped pass or fail result. A pass does not prove the entire system is clean.
     $Passed = -not ($SamplePresent -or $ServicePresent -or $ServiceRegistryPresent -or $ListenerAssociationPresent -or $DarkNeuronActive)
     $Result = [ordered]@{
         checked_at_utc = (Get-Date).ToUniversalTime().ToString('o')
@@ -68,6 +73,7 @@ try {
     $Result | ConvertTo-Json -Depth 4 |
         Set-Content -LiteralPath $JsonPath -Encoding UTF8 -Force:$Force
 
+    # Step 6: Tell the analyst whether the recorded checks passed or need further investigation.
     if (-not $Passed) {
         Write-Error "Cleanup verification failed. Review: $TextPath"
         exit 1

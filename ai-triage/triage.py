@@ -18,9 +18,11 @@ from pathlib import Path
 from typing import Any
 
 
+# Step 1: Locate the included example alerts and the default report folder.
 DEFAULT_ALERT_DIR = Path(__file__).resolve().parent / "sample-alerts"
 REPORT_DIR = Path(__file__).resolve().parent / "reports"
 
+# Keep short descriptions of the candidate threat techniques available to the reviewer.
 TECHNIQUE_DETAILS = {
     "T1059": {
         "name": "Command and Scripting Interpreter",
@@ -33,6 +35,7 @@ TECHNIQUE_DETAILS = {
 }
 
 
+# Step 2: Read the alert file and check that required data structures are valid.
 def load_alert(path: Path) -> dict[str, Any]:
     """Load one alert JSON file from disk."""
     with path.open("r", encoding="utf-8") as alert_file:
@@ -69,6 +72,7 @@ def extract_technique(alert: dict[str, Any]) -> str:
     return "Unknown"
 
 
+# Step 3: Turn the available evidence into a readable summary. The observed command is text, not an action to execute.
 def build_summary(alert: dict[str, Any], technique: str) -> str:
     """Create a short human-readable summary from Falco alert fields."""
     context = alert_context(alert)
@@ -85,6 +89,7 @@ def build_summary(alert: dict[str, Any], technique: str) -> str:
     )
 
 
+# Step 4: Describe why the alert may need investigation without confirming an incident.
 def risk_assessment(alert: dict[str, Any], technique: str) -> str:
     """Explain the risk in plain language for analyst and stakeholder review."""
     priority = display_value(alert.get("priority"), "UNKNOWN").upper()
@@ -137,6 +142,7 @@ def recommended_actions(alert: dict[str, Any], technique: str) -> list[str]:
     return actions
 
 
+# Step 5: Collect workload and process details, keeping missing information explicit.
 def alert_context(alert: dict[str, Any]) -> dict[str, str]:
     """Normalize common Falco fields so reports stay easy to build."""
     output_fields = alert.get("output_fields", {})
@@ -158,6 +164,7 @@ def alert_context(alert: dict[str, Any]) -> dict[str, str]:
     }
 
 
+# Step 6: Bring the source alert, context, candidate mapping and analyst recommendations together.
 def analyze_alert(path: Path) -> dict[str, Any]:
     """Load one alert and calculate all derived triage fields."""
     alert = load_alert(path)
@@ -182,6 +189,7 @@ def analyze_alert(path: Path) -> dict[str, Any]:
     }
 
 
+# Step 7: Prepare the results for viewing in the terminal.
 def triage_output(analysis: dict[str, Any]) -> str:
     """Build the console triage output for one alert."""
     path = analysis["path"]
@@ -219,6 +227,7 @@ def triage_output(analysis: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+# Step 8: Prepare a draft report that a human analyst can review.
 def report_markdown(analysis: dict[str, Any]) -> str:
     """Create a Markdown incident report with the required report sections."""
     context = analysis["context"]
@@ -290,6 +299,7 @@ def report_markdown(analysis: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+# Step 9: Save the report with a unique timestamp, when requested.
 def write_report(analysis: dict[str, Any], report_dir: Path | None = None) -> Path:
     """Write one report file using a timestamped incident filename."""
     directory = REPORT_DIR if report_dir is None else report_dir
@@ -309,6 +319,7 @@ def alert_paths_from_args(args: list[str]) -> list[Path]:
     return sorted(DEFAULT_ALERT_DIR.glob("*.json"))
 
 
+# Step 10: Read the reviewer's options, including whether to create a report.
 def main() -> int:
     """Entry point for command-line usage."""
     parser = argparse.ArgumentParser(description="Review local Falco-style JSON alerts without cloud access.")
@@ -324,6 +335,7 @@ def main() -> int:
         print("No alert JSON files found.", file=sys.stderr)
         return 1
 
+    # Review each selected alert locally; report input errors instead of continuing silently.
     for path in alert_paths:
         if not path.exists():
             print(f"Alert file not found: {path}", file=sys.stderr)
