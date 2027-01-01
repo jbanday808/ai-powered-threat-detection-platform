@@ -6,7 +6,7 @@
 
 ## Incident Response Summary
 
-**Category:** Container runtime security, WARNING source alert priority; training example, not a confirmed incident.
+**Category:** Container runtime security, WARNING source alert priority. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this portfolio lab. [CAT 9: Explained Anomaly (Event)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is an illustrative disposition only if further investigation establishes non-malicious activity and no other category applies.
 
 **Summary:** On **June 17, 2026 at 15:10:22 UTC (5:10:22 AM HST)**, the sample alert reported a shell process in the checkout application container. The local rule-based triage tool generated a draft for human review. Unauthorized activity has not been confirmed.
 
@@ -49,7 +49,7 @@ Attack disruption limits suspected harmful activity. This offline example does n
 
 ## Disposition and next action
 
-**Disposition:** Inconclusive; pending human review. The record alone does not establish compromise.
+**Disposition:** Inconclusive; pending human review. CAT 9 is not assigned because the initiating identity and authorization of the shell activity have not been verified. If independent evidence confirms routine, authorized troubleshooting and no other category applies, CAT 9 would illustrate an explained anomaly in a non-training setting.
 
 **Next action:** Preserve the alert, validate whether the shell was authorized, review the relevant audit and runtime evidence, and escalate any confirmed unauthorized activity to the authorized incident owner.
 
