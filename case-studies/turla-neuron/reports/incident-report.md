@@ -6,7 +6,7 @@
 
 **Category:** Remote-access malware and service persistence investigation; lab severity not assigned. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this training case. [CAT 7: Malicious Logic (Incident)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is illustrative only if malicious software installation is verified in a non-training environment and no higher-priority category applies. A malware alert or laboratory finding alone does not establish a production incident.
 
-**Summary:** On July 22, 2026, an isolated Windows lab examined Turla Neuron. Service installation, automatic startup, a local listener and a host-specific directory were observed. No incoming requests or successful external command-and-control traffic were recorded. Defender reported successful remediation and final verification showed the sample and service absent. **CAT 0: Training and Exercises.**
+**Summary:** On **July 22, 2026**, the Cyber Threat Hunter examined Turla Neuron in an isolated Windows lab. Service installation, automatic startup, a local listener and a host-specific directory were observed. No incoming requests or successful external command-and-control traffic were recorded. Defender reported successful remediation and final verification showed the sample and service absent. **CAT 0: Training and Exercises.**
 
 ## The 5 Ws
 

@@ -6,7 +6,7 @@
 
 **Category:** Remote-access malware investigation; lab severity not assigned in the source report. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this training case. [CAT 7: Malicious Logic (Incident)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is illustrative only if malicious software installation is verified in a non-training environment and no higher-priority category applies. A malware alert or laboratory finding alone does not establish a production incident.
 
-**Summary:** A concealed HTA-based threat was investigated in an isolated Windows lab. Monitoring recorded an attempted external HTTP connection and Microsoft Defender reported remediation. Final checks found no active RemcosRAT or Caspol process and no observed persistence. **CAT 0: Training and Exercises.**
+**Summary:** On a date not recorded in the published evidence, the Cyber Threat Hunter investigated a concealed HTA-based threat in an isolated Windows lab. Monitoring recorded an attempted external HTTP connection and Microsoft Defender reported remediation. Final checks found no active RemcosRAT or Caspol process and no observed persistence. **CAT 0: Training and Exercises.**
 
 ## The 5 Ws
 

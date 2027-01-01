@@ -6,7 +6,7 @@
 
 **Category:** Malware investigation, High lab severity. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this training case. [CAT 7: Malicious Logic (Incident)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is illustrative only if malicious software installation is verified in a non-training environment and no higher-priority category applies. A malware alert or laboratory finding alone does not establish a production incident.
 
-**Summary:** An isolated Windows analysis lab reviewed an obfuscated JavaScript sample associated with GootLoader. Windows Script Host activity, system library loading, registry queries and file activity were observed. No child processes, network destinations or persistence were observed during the controlled run. **CAT 0: Training and Exercises.**
+**Summary:** On a date not recorded in the published evidence, the Cyber Threat Hunter reviewed an obfuscated JavaScript sample associated with GootLoader in an isolated Windows lab. Windows Script Host activity, system library loading, registry queries and file activity were observed. No child processes, network destinations or persistence were observed during the controlled run. **CAT 0: Training and Exercises.**
 
 ## The 5 Ws
 
