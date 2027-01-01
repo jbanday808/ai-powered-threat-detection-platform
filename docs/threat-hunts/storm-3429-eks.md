@@ -9,6 +9,44 @@
 
 **Beginner quick start:** Read the scope below, use a supplied sample alert, compare the original evidence with the [formatted incident response summary](../examples/terminal-shell-review.md), and record your outcome as confirmed, ruled out or inconclusive. Do not assume the historical threat intelligence establishes a new EKS incident. The detailed numbered steps below explain how to review evidence and document limitations.
 
+## Incident Response Summary
+
+**Category:** [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51), used as a training label only. No production incident, incident severity or threat-actor attribution has been confirmed.
+
+**Summary:** The Storm-3429 EKS hunt is a planned follow-on to the [December 24, 2026 Microsoft cloud investigation](https://github.com/jbanday808/apt-threat-hunting-public/blob/main/incident-response/storm-3429/incident-report.md). Its purpose is to assess whether unexpected Kubernetes container shell activity may indicate unauthorized access using the platform's local rule-based triage and, where available, approved existing telemetry. The earlier Microsoft hunt found no matches for 26 published IP indicators across 17,023 Microsoft Graph records; missing sign-in IP data made that assessment inconclusive. Those findings belong to the earlier Microsoft hunt, not the EKS environment. The EKS follow-on hunt has not yet been conducted.
+
+**What is an incident report?** A written record of a cybersecurity investigation, its supporting evidence and the next action. A training report must not be presented as a confirmed production incident.
+
+**How to read the results:** A finding describes what the available records showed. A limitation describes what could not be established. For example, a container shell alert does not prove that an attacker gained access.
+
+## The 5 Ws
+
+- **Who:** Cyber Threat Hunter, conducting authorized training; no adversary identified in EKS.
+- **What:** Assess unexpected container shell activity and whether the available evidence supports unauthorized access.
+- **When:** Planned follow-on investigation; record actual start and end times when conducted. The included sample alert is dated June 17, 2026 UTC, before the December Storm-3429 report.
+- **Where:** Offline portfolio lab; an existing authorized Amazon EKS environment is optional. No live cluster is assumed.
+- **Why:** Determine whether the evidence supports the hypothesis of unauthorized container access and practice an evidence-led incident response workflow.
+
+## Evidence and limitations
+
+| Check | What is available | What remains unknown |
+|---|---|---|
+| Threat intelligence | Microsoft reported AKS administrator credential retrieval in affected environments. | No confirmed Storm-3429 container shell activity or EKS compromise. |
+| Runtime alert | Bundled shell sample, alert ID `falco-alert-terminal-shell-t1059`, source priority WARNING. | Initiating identity, authorization and compromise are not established. |
+| Triage | Local Python reporting and candidate ATT&CK mapping (T1059 for the sample). | A generated draft is not independent evidence; no new hunt results recorded. |
+| Maintenance and incomplete context | Two separate offline evaluation fixtures. | They are not related campaign events or proof of live activity. |
+| Kubernetes audit, GuardDuty and CloudTrail | Optional sources in an existing authorized lab. | Coverage, findings and activity are not assessed until the hunt is conducted. |
+
+See the [step-by-step hunt procedure](#1-understand-the-threat-and-objective) below. No cloud deployment, containment or remediation has been performed for this planned hunt.
+
+**Disposition:** **NOT STARTED** — procedure prepared. The supplied shell example alone supports an **INCONCLUSIVE** assessment; the actual hunt outcome must be recorded after review. Confirmed local ATT&CK techniques: none.
+
+**Next action:** Complete the offline review, preserve original evidence, document gaps and record the actual findings. Correlate authorized existing telemetry if available; escalate confirmed unauthorized activity through approved incident response procedures.
+
+**Handoff:** “Storm-3429 EKS follow-on hunt prepared. The sample alert illustrates possible shell activity but does not confirm unauthorized access. Live evidence and authorization must be verified before assigning an incident outcome.”
+
+[Original Storm-3429 IR report](https://github.com/jbanday808/apt-threat-hunting-public/blob/main/incident-response/storm-3429/incident-report.md#the-5-ws) · [EKS example IR summary](../examples/terminal-shell-review.md) · [Response guide](../cloud-incident-response.md)
+
 ## 1. Understand the threat and objective
 
 Proactive threat hunting means actively looking for signs of a security problem rather than waiting for an alert. Kubernetes manages applications running in containers. A shell is a text-based interface that can be used to run commands inside a container; authorized administrators may use one for troubleshooting.
@@ -317,7 +355,7 @@ Create a Markdown report in your local reports folder:
 nano ../reports/storm-3429-eks-hunt-report.md
 ```
 
-Include the following fields:
+Use the [Incident Response Summary](#incident-response-summary) and [5 Ws](#the-5-ws) above as the format. Replace planned or unknown values only with verified findings from your actual investigation. Include the following fields:
 
 - Hunt ID, analyst, date, chosen path and UTC investigation window.
 - Executive summary and hunt hypothesis.
