@@ -100,6 +100,14 @@ No model runs or cloud changes happen during the offline review.
 
 The project combines detection engineering, threat hunting, incident response, cloud security, and secure software delivery. Evidence is documented separately from conclusions.
 
+## Current Threat Hunt: Storm-3429 (Kubernetes Extension)
+
+**Phase 1 — completed:** [Storm-3429 | Ivanti ITSM proactive threat hunt](https://github.com/jbanday808/apt-threat-hunting-public/tree/main/threat-hunt/storm-3429) documents the December 24, 2026 Microsoft cloud training investigation. It reviewed 17,023 Microsoft Graph records against 26 published network indicators, found zero exact matches, and remained **inconclusive** because of evidence gaps. The original case study remains the authoritative record.
+
+**Phase 2 — planned:** A threat-intelligence-informed EKS lab hunt for potentially unauthorized container shell activity and unusual Kubernetes identity activity, using Falco-style alerts, the local triage workflow, and, where available in an authorized lab, GuardDuty, EKS audit logs, and CloudTrail. The [Microsoft December 22, 2026 campaign report](https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/) documented access to AKS administrator credentials; it did not establish container shell execution. This extension evaluates a possible follow-on behavior in Amazon EKS, not an observed Storm-3429 intrusion.
+
+**Investigation boundaries:** Collect and correlate authorized telemetry, distinguish synthetic examples from live findings, verify activity against change records, and document evidence gaps and analyst disposition. No AWS deployment or containment has been performed for this extension, and no outcome is claimed yet.
+
 ## Case Studies
 
 These case studies demonstrate hands-on malware analysis, threat hunting, detection engineering, IOC enrichment, MITRE ATT&CK mapping, Splunk investigations, and incident response documentation.
