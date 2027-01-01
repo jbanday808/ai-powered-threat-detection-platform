@@ -13,7 +13,7 @@
 
 **Category:** [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51), used as a training label only. [CAT 9: Explained Anomaly (Event)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is an illustrative disposition only if further investigation establishes non-malicious activity and no other category applies. No production incident, incident severity or threat-actor attribution has been confirmed.
 
-**Summary:** The Storm-3429 EKS hunt is a planned follow-on to the [December 24, 2026 Microsoft cloud investigation](https://github.com/jbanday808/apt-threat-hunting-public/blob/main/incident-response/storm-3429/incident-report.md). Its purpose is to assess whether unexpected Kubernetes container shell activity may indicate unauthorized access using the platform's local rule-based triage and, where available, approved existing telemetry. The earlier Microsoft hunt found no matches for 26 published IP indicators across 17,023 Microsoft Graph records; missing sign-in IP data made that assessment inconclusive. Those findings belong to the earlier Microsoft hunt, not the EKS environment. The EKS follow-on hunt has not yet been conducted. **CAT 0: Training and Exercises.**
+**Summary:** On **December 31, 2026 at 2:44:55 PM HST (January 1, 2027 at 00:44:55 UTC)**, the Storm-3429 EKS follow-on hunt procedure was [first committed](https://github.com/jbanday808/ai-powered-threat-detection-platform/commit/c04f5e19045847fa2c74976d074b7e9b68e3b437) for authorized training. It follows the [completed Microsoft cloud investigation](https://github.com/jbanday808/apt-threat-hunting-public/blob/main/incident-response/storm-3429/incident-report.md) on **December 24, 2026, 12:29–13:26 HST (22:29–23:26 UTC)**, which found zero matches for 26 published IP indicators across 17,023 Microsoft Graph records; missing sign-in IP data made that assessment inconclusive. The planned EKS hunt will examine unexpected container shell activity using local rule-based triage and approved existing telemetry. No EKS investigation findings or compromise have been confirmed. **CAT 0: Training and Exercises.**
 
 **What is an incident report?** A written record of a cybersecurity investigation, its supporting evidence and the next action. A training report must not be presented as a confirmed production incident.
 
@@ -23,7 +23,7 @@
 
 - **Who:** Cyber Threat Hunter, conducting authorized training; no adversary identified in EKS.
 - **What:** Assess unexpected container shell activity and whether the available evidence supports unauthorized access.
-- **When:** Planned follow-on investigation; record actual start and end times when conducted. The included sample alert is dated June 17, 2026 UTC, before the December Storm-3429 report.
+- **When:** EKS procedure first documented December 31, 2026 at 2:44:55 PM HST (January 1, 2027 at 00:44:55 UTC); actual EKS hunt start/end not yet recorded. The earlier Microsoft hunt was December 24, 2026, 12:29–13:26 HST (22:29–23:26 UTC). The included sample alert predates the December campaign report.
 - **Where:** Offline portfolio lab; an existing authorized Amazon EKS environment is optional. No live cluster is assumed.
 - **Why:** Determine whether the evidence supports the hypothesis of unauthorized container access and practice an evidence-led incident response workflow.
 
