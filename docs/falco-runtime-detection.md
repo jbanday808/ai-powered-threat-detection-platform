@@ -1,105 +1,47 @@
 # Falco Runtime Detection
 
-Phase 3 prepares Falco and Falcosidekick for Kubernetes runtime threat detection on the EKS cluster.
+Falco looks for unusual activity while containers are running. Falcosidekick forwards alerts; its UI displays alerts for review. This portfolio documents a historical EKS lab and contains sample records for safe offline review.
 
-This phase does not deploy automatically. Run the install script manually after `kubectl` is connected to the EKS cluster.
+## What the rules look for
 
-## Components
+| Detection | Plain-language meaning |
+|---|---|
+| Container shell | A terminal or shell process was reported. It may be routine troubleshooting. |
+| Sensitive file access | A sensitive system file access attempt was reported. |
+| Configuration-directory write | An unexpected write was reported; authorization needs checking. |
+| Kubernetes exec-like activity | The activity resembles interactive workload administration. |
 
-| Component | Purpose |
-| --- | --- |
-| Falco | Runs as a DaemonSet and detects suspicious runtime behavior from Linux system calls. |
-| Falcosidekick | Receives Falco events and forwards or stores them for downstream integrations. |
-| Falcosidekick UI | Provides a simple web UI for reviewing Falco events during demos and testing. |
-| Custom rules | Adds project-specific detections for shell, file access, and exec-like activity. |
+These rules suggest candidate MITRE ATT&CK mappings. They do not establish an attacker, a successful action or an incident on their own.
 
-## Custom Detections
+## Beginner-friendly review
 
-| Rule | What it detects | MITRE ATT&CK |
-| --- | --- | --- |
-| `AI Shell Spawned Inside Container` | Shell process started inside a container. | Execution: `T1059` |
-| `AI Read Sensitive Shadow File` | Read attempt against `/etc/shadow`. | Credential Access: `T1003` |
-| `AI Write Under Etc In Container` | Write attempt under `/etc`. | Persistence / Defense Evasion: `T1037` |
-| `AI Suspicious Kubernetes Exec Activity` | Shell activity commonly associated with `kubectl exec`. | Execution: `T1059` |
+1. Read the [rule definitions](../falco/rules/custom-rules.yaml) as reference.
+2. Open [historical Falco evidence](evidence/README.md) and the [sample alert](../ai-triage/sample-alerts/terminal-shell-t1059.json).
+3. Follow the [local reviewer guide](tester-guide.md) to inspect the report without a cluster.
+4. Record the alert time, workload, source priority, what was observed and what you still need to verify.
 
-## Install
+## Existing-lab checks (optional)
 
-Configure kubeconfig for the EKS cluster first:
+Only with an approved, already-running lab and the correct Kubernetes context. These commands read existing status or logs.
 
-```bash
-aws eks update-kubeconfig --region us-east-1 --name ai-eks-threat-hunting-platform
-```
-
-Install Falco, Falcosidekick, and the Falcosidekick UI:
-
-```bash
-chmod +x scripts/install-falco.sh
-./scripts/install-falco.sh
-```
-
-## Verify
-
-Check that the Falco pods are running:
+**Command 1 — Check Falco pod status.**
 
 ```bash
 kubectl get pods -n falco
+```
+
+**Command 2 — Check existing services.**
+
+```bash
 kubectl get svc -n falco
 ```
 
-View Falco alerts and runtime logs:
+**Command 3 — Review recent Falco logs.**
 
 ```bash
-kubectl logs -n falco -l app.kubernetes.io/name=falco -c falco --tail=100 -f
+kubectl logs -n falco -l app.kubernetes.io/name=falco -c falco --tail=100
 ```
 
-View Falcosidekick logs:
+Historical installation and test helpers remain in [scripts](../scripts/README.md) as references; they are not required or authorized by a portfolio review. Do not execute recorded telemetry commands or generate live security events.
 
-```bash
-kubectl logs -n falco -l app.kubernetes.io/name=falcosidekick --tail=100 -f
-```
-
-Open the Falcosidekick UI locally:
-
-```bash
-kubectl port-forward -n falco svc/falco-falcosidekick-ui 2802:2802
-```
-
-Then browse to:
-
-```text
-http://localhost:2802
-```
-
-Default demo credentials:
-
-```text
-admin:admin
-```
-
-## Test Detections
-
-Run the test script:
-
-```bash
-chmod +x scripts/test-detections.sh
-./scripts/test-detections.sh
-```
-
-The script creates a temporary BusyBox pod and triggers:
-
-- Shell spawned inside a container
-- Read of `/etc/shadow`
-- Write under `/etc`
-- Kubernetes exec-like shell activity
-
-Watch Falco logs while running tests:
-
-```bash
-kubectl logs -n falco -l app.kubernetes.io/name=falco -c falco --tail=100 -f
-```
-
-Clean up test resources:
-
-```bash
-kubectl delete namespace falco-test
-```
+[Incident response workflow](cloud-incident-response.md) · [Detailed review](portfolio-guide.md)

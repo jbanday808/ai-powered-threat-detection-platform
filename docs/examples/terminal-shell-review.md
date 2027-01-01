@@ -1,65 +1,60 @@
-> **Portfolio lab example.** Generated from the included sample alert using the local triage helper. This is a draft for human review, not a confirmed incident. [Source alert](../../ai-triage/sample-alerts/terminal-shell-t1059.json).
+# Incident Report: Container shell activity
 
-# Incident Report
+[IR report index](../../ai-triage/reports/README.md) · [Current generated report](terminal-shell-current-report.md) · [Original generated report](terminal-shell-generated-report.md) · [Source alert](../../ai-triage/sample-alerts/terminal-shell-t1059.json)
 
-## Incident Summary
+**Analyst:** Cyber Threat Hunter | Portfolio lab example
 
-WARNING alert from rule 'AI Shell Spawned Inside Container' in pod 'checkout\-api\-6f7c9d9f9d\-2k7mx' within namespace 'production'\. Observed command: sh\. Candidate MITRE ATT&amp;CK technique from alert tags: T1059\.
+## Incident Response Summary
 
-## Severity
+**Category:** Container runtime security, WARNING source alert priority. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this portfolio lab. [CAT 9: Explained Anomaly (Event)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is an illustrative disposition only if further investigation establishes non-malicious activity and no other category applies.
 
-WARNING (source alert priority; not a confirmed incident severity)
+**Summary:** On **June 17, 2026 at 15:10:22 UTC (5:10:22 AM HST)**, the sample alert reported a shell process in the checkout application container. The local rule-based triage tool generated a draft for human review. Unauthorized activity has not been confirmed.
 
-## MITRE ATT&CK Technique
+**What is an incident report?** A written record of a security investigation and its findings.
 
-T1059 - Command and Scripting Interpreter (candidate mapping from the alert)
+**How to read the results:** The source alert and generated report describe the same evidence. Neither proves compromise without additional validation.
 
-## Detection Rule
+## The 5 Ws
 
-AI Shell Spawned Inside Container
+- **Who:** Cyber Threat Hunter; the alert reports the in-container process user as `root`, but the initiating person or API identity is unknown.
+- **What:** A shell process (`sh`) was reported inside a container; candidate MITRE ATT&CK technique T1059.
+- **When:** June 17, 2026, 15:10:22 UTC (5:10:22 AM HST).
+- **Where:** Lab namespace `production`, pod `checkout-api-6f7c9d9f9d-2k7mx`, container `checkout-api`.
+- **Why:** Determine whether the activity was expected troubleshooting or unauthorized access.
 
-## Namespace
+## Key findings and response
 
-production
+- Source rule: AI Shell Spawned Inside Container; alert ID `falco-alert-terminal-shell-t1059`.
+- The sample identifies container image `example/checkout-api:1.4.2` and parent process `containerd-shim`; observed file path was not provided.
+- The candidate technique and WARNING priority are alert context, not proof of malicious behavior.
+- No additional commands, account authorization, exposure or compromise are established by this single alert.
 
-## Pod
+## Timeline of events
 
-checkout\-api\-6f7c9d9f9d\-2k7mx
+Times are UTC and HST where recorded.
 
-## Command Observed
+| Date/time or phase | Event |
+|---|---|
+| June 17, 2026, 15:10:22 UTC / 5:10:22 AM HST | Sample alert reports shell activity. |
+| Offline triage | Rule-based helper creates a draft report from the included JSON. |
+| Pending analyst review | Validate the activity owner and maintenance history; review independent telemetry. |
 
-```text
-sh
-```
+## Incident scoring and severity
 
-## Evidence Context
+WARNING is the source alert priority, not a confirmed incident severity or Microsoft Defender priority score. T1059 is a candidate mapping from the alert tags.
 
-- Alert ID: falco\-alert\-terminal\-shell\-t1059
-- Event time: 2026\-06\-17T15:10:22Z
-- Source: syscall
-- Container: checkout\-api
-- Image repository: example/checkout\-api
-- Image tag: 1\.4\.2
-- Reported process user: root
-- Parent process: containerd\-shim
-- Observed file path: Not provided
+## What is Attack Disruption?
 
-## Risk Assessment
+Attack disruption limits suspected harmful activity. This offline example does not perform containment, restart a workload or deploy AWS resources.
 
-WARNING alert priority: shell or exec activity inside a container may indicate hands\-on\-keyboard access, troubleshooting activity, or unauthorized command execution\.
+## Disposition and next action
 
-## Evidence Gaps and Disposition
+**Disposition:** Inconclusive; pending human review. CAT 9 is not assigned because the initiating identity and authorization of the shell activity have not been verified. If independent evidence confirms routine, authorized troubleshooting and no other category applies, CAT 9 would illustrate an explained anomaly in a non-training setting.
 
-- Disposition: Pending analyst review; this record alone does not establish compromise.
-- Confirm the activity owner and whether a change or maintenance window explains it.
-- Correlate independent telemetry and document unavailable evidence; do not infer missing facts.
-- No containment, restart, or deployment has been performed by this script.
+**Next action:** Preserve the alert, validate whether the shell was authorized, review the relevant audit and runtime evidence, and escalate any confirmed unauthorized activity to the authorized incident owner.
 
-## Recommended Actions
+## Supporting evidence
 
-- Review the affected pod, namespace, container image, and user context.
-- Validate whether the activity was expected administrative behavior.
-- Preserve relevant logs and alert details for investigation.
-- Identify who initiated the shell or exec session.
-- Check for follow-on commands, privilege escalation, or lateral movement.
-- If unauthorized activity is confirmed, escalate containment options to the authorized incident owner.
+[Raw sample alert](../../ai-triage/sample-alerts/terminal-shell-t1059.json) · [Current generated report](terminal-shell-current-report.md) · [Original generated report](terminal-shell-generated-report.md) · [Five-minute reviewer guide](../tester-guide.md) · [Detection Evaluation Matrix](../detection-evaluation-matrix.md)
+
+**Evidence handling:** This is a formatted analyst summary of a synthetic alert. The original output is preserved separately; no model execution, cloud deployment or autonomous incident response was performed.

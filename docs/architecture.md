@@ -1,6 +1,8 @@
 # Architecture
 
-The AI-Powered EKS Threat Hunting & Cloud Incident Response Platform is a DevSecOps and runtime security project for Amazon EKS. The documented cloud lab validates infrastructure, Python code, container images, software supply chain artifacts and runtime monitoring. Current reproducible local triage reads sample Falco-style JSON and produces rule-based report drafts for human review; model-backed enrichment is planned.
+This platform shows how security alerts can be reviewed and converted into incident response reports. Amazon EKS runs containerized applications; the previous cloud lab is documented below. The current offline Python tool uses rules, not an external AI model, and leaves decisions to a human reviewer.
+
+**Start here:** Look at Figure 1, then follow the [five-minute reviewer guide](tester-guide.md). The two paths below distinguish what can be reproduced locally from historical cloud evidence and planned features.
 
 ## Architecture Diagrams
 
@@ -14,7 +16,7 @@ Figure 1. Reproducible local review, documented historical cloud lab, manual rel
 
 ![Detailed Architecture](../img/aiagent/ai-eks-threat-hunting-platform-detailed-diagram.png)
 
-Figure 2. Historical end-to-end DevSecOps workflow including GitHub Actions, OIDC authentication, Terraform validation, Python testing, CodeQL, Trivy, SBOM generation, Docker image build, Amazon ECR, Amazon EKS deployment, AWS Security Agent, GuardDuty runtime monitoring, AI triage, and incident response.
+Figure 2. Historical end-to-end DevSecOps workflow including GitHub Actions, OIDC authentication, Terraform validation, Python testing, CodeQL, Trivy, SBOM generation, Docker image build, Amazon ECR, Amazon EKS deployment, AWS Security Agent, GuardDuty runtime monitoring, rule-based triage, and incident response.
 
 ## Architecture Workflow
 
@@ -69,7 +71,7 @@ Model-backed alert enrichment is not implemented. No autonomous containment, res
 
 ![EKS Cluster Deployment](../img/aiagent/deploy-ai-triage-workload-success.png)
 
-Terraform successfully deployed the Amazon EKS cluster and worker nodes.
+Historical screenshot of the EKS lab deployment. It does not establish current cluster health.
 
 ### Amazon ECR Repository
 
@@ -81,7 +83,7 @@ Amazon ECR repository used for storing container images.
 
 ![GitHub Actions Workflows](../img/aiagent/github-workflow.png)
 
-CI/CD workflows automate testing, security validation, image builds, and deployments.
+The screenshot shows historical workflows. Today routine pushes validate and build; AWS publication and deployment are separately gated.
 
 ### GitHub OIDC Configuration
 

@@ -1,36 +1,58 @@
-# Incident Report: Terminal Shell in Container
+# Incident Report: Container shell activity
 
-## Executive Summary
+[Report index](README.md) · [Annotated historical draft (original linked)](historical/terminal-shell-report.md)
 
-Falco detected a shell process running inside a Kubernetes container. This behavior can be legitimate during troubleshooting, but it can also indicate hands-on-keyboard activity by an unauthorized user or attacker.
+**Analyst:** Cyber Threat Hunter | Portfolio training example
 
-## Detection Details
+## Incident Response Summary
 
-| Field | Value |
-| ----- | ----- |
-| Detection Rule | AI Shell Spawned Inside Container |
-| Severity | Warning |
-| MITRE ATT&CK | T1059 - Command and Scripting Interpreter |
-| Namespace | production |
-| Pod | checkout-api-6f7c9d9f9d-2k7mx |
-| Container | checkout-api |
-| Observed Command | sh |
+**Category:** Container runtime security, WARNING source alert priority. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this portfolio lab. [CAT 9: Explained Anomaly (Event)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is an illustrative disposition only if further investigation establishes non-malicious activity and no other category applies.
 
-## Business Impact
+**Summary:** The historical draft records a container shell process in the example Kubernetes workload. The reported shell could represent expected troubleshooting or unauthorized access. This draft is for human review; unauthorized activity has not been confirmed.
 
-Interactive shell access inside a container may allow a user to inspect files, run commands, access environment variables, or perform additional actions from inside the workload.
+**What is an incident report?** A written record of a security investigation and its findings.
 
-If unauthorized, this activity could lead to data exposure, privilege escalation, or lateral movement.
+**How to read the results:** This historical draft describes one example alert; independent evidence and human review are required before confirming an incident.
 
-## Recommended Response
+## The 5 Ws
 
-1. Confirm whether the shell session was expected administrative activity.
-2. Identify the user or process that initiated the session.
-3. Review surrounding Kubernetes audit logs and Falco events.
-4. Inspect the container for follow-on commands or suspicious file access.
-5. Rotate credentials if secrets or sensitive environment variables may have been exposed.
-6. Redeploy the workload from a trusted image if compromise is suspected.
+- **Who:** Cyber Threat Hunter; the initiating person or API identity was not established in the historical draft.
+- **What:** A reported container shell process (`sh`); candidate MITRE ATT&CK technique T1059.
+- **When:** The original historical report does not record an event or report timestamp.
+- **Where:** Lab namespace `production`, pod `checkout-api-6f7c9d9f9d-2k7mx`, container `checkout-api`.
+- **Why:** Determine whether the reported activity was authorized troubleshooting or administration, or possible unauthorized access.
 
-## Status
+## Key findings and response
 
-Initial triage report prepared for analyst review.
+- The source alert reports WARNING priority and container shell activity.
+- Candidate MITRE ATT&CK mapping: T1059 (candidate mapping; shell activity alone does not prove malicious execution).
+- Check approved troubleshooting activity and surrounding audit records; verify the initiating identity.
+- No compromise, containment, credential exposure or recovery action is confirmed by this draft.
+
+## Timeline of events
+
+| Date/time or phase | Event |
+|---|---|
+| Alert time not established | Example alert recorded in the historical draft. |
+| Historical report preparation | Draft prepared for analyst review. |
+| Pending review | Confirm the activity owner, authorization and supporting evidence. |
+
+## Incident scoring and severity
+
+WARNING is the source alert priority, not a final incident severity or Microsoft Defender priority score.
+
+## What is Attack Disruption?
+
+Limiting suspected harmful activity after it is identified. No automatic containment or response was performed by this report.
+
+## Disposition and next action
+
+**Disposition:** Inconclusive; pending human review. CAT 9 is not assigned because the activity owner and authorization have not been independently verified. This training example is not proof of compromise.
+
+**Next action:** Preserve the alert, compare with authorized activity records and corroborate with independent telemetry. Obtain approval before any containment action.
+
+## Supporting evidence
+
+[Annotated historical draft (original linked)](historical/terminal-shell-report.md) · [Related sample alert](../sample-alerts/terminal-shell-t1059.json) · [Reviewer guide](../../docs/tester-guide.md)
+
+**Evidence handling:** The related fixture is an example, not verified provenance for this historical report. Repeated drafts with matching context do not establish separate incidents.

@@ -1,19 +1,20 @@
 # Container Security
 
-Container security in this project covers image build validation, vulnerability scanning, EKS deployment, and runtime monitoring.
+A container packages an application so it can run consistently. This project documents checks before release and monitoring while a workload runs.
 
-## Docker image validation
+| Stage | What it does |
+|---|---|
+| Build | The [Dockerfile](../Dockerfile) uses Python 3.12 slim and packages the local triage application. |
+| Scan | Trivy checks the repository and exact built container image for configured high and critical vulnerabilities. |
+| Release | Publishing to Amazon ECR requires a separate manual workflow; routine validation does not deploy AWS. |
+| Monitor | Falco and AWS GuardDuty Runtime Monitoring document suspicious container behavior in the historical EKS lab. |
 
-The Dockerfile uses `python:3.11-slim`, copies the AI triage application into `/app`, and runs `ai-triage/triage.py` by default.
+## Review the evidence
 
-## Trivy image scan
+1. Read the [architecture](architecture.md) and [DevSecOps checks](devsecops-security-automation.md).
+2. Open a [sample security alert](../ai-triage/sample-alerts/terminal-shell-t1059.json).
+3. Compare it with the [IR summary](examples/terminal-shell-review.md).
 
-The image workflow scans the built image with Trivy before pushing to Amazon ECR. The workflow fails on high and critical vulnerabilities.
+**Remember:** Passing security scans does not guarantee that software is safe. An alert is a reason to investigate, not a confirmed incident.
 
-## EKS deployment
-
-After the image is pushed to ECR, the deploy workflow updates kubeconfig through AWS OIDC credentials, creates the `detection-lab` namespace if needed, renders the Kubernetes manifest with the new image URI, and applies the deployment.
-
-## Runtime monitoring
-
-Falco provides open-source Kubernetes runtime detection. AWS GuardDuty Runtime Monitoring adds AWS-native runtime visibility and managed findings. Together they support detection engineering and cloud-native incident response.
+[Detailed local review](portfolio-guide.md) · [Falco](falco-runtime-detection.md) · [GuardDuty](aws-security-agent.md)

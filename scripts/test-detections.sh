@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
+# Historical live-lab validation reference. Review existing alerts or use bundled offline examples instead of running this script for portfolio review.
 set -euo pipefail
 
+# Step 1: Identify the dedicated lab scope. Any live test requires separate authorization and an isolated environment.
 NAMESPACE="${NAMESPACE:-falco-test}"
 POD_NAME="${POD_NAME:-falco-detection-test}"
 
@@ -30,6 +32,7 @@ kubectl exec -n "${NAMESPACE}" "${POD_NAME}" -- sh -c "cat /etc/shadow >/dev/nul
 echo "Triggering write under /etc..."
 kubectl exec -n "${NAMESPACE}" "${POD_NAME}" -- sh -c "echo falco-test > /etc/falco-phase3-test"
 
+# Step 2: Report the test procedure's completion and direct the analyst to existing monitoring evidence. Completion alone does not establish detection accuracy.
 echo
 echo "Detection test commands completed."
 echo "View Falco logs:"

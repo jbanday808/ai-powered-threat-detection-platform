@@ -1,28 +1,32 @@
 # AWS GuardDuty Security Agent
 
-The AWS GuardDuty security agent supports GuardDuty Runtime Monitoring for EKS workloads. It gives AWS-native visibility into runtime activity so GuardDuty can generate findings from observed workload behavior.
+GuardDuty is an AWS security service. Its runtime agent helps monitor activity in an existing Kubernetes environment. Falco is the project's documented open-source monitoring layer; GuardDuty provides additional AWS-native findings.
 
-## Why it was added
+## What to review
 
-Falco remains the open-source runtime detection layer for this project. GuardDuty Runtime Monitoring was added to show how the same EKS environment can also use AWS-native runtime detection and managed security findings.
+1. Open the [historical architecture evidence](architecture.md#historical-lab-deployment-validation-evidence).
+2. For an explicitly authorized existing EKS lab only, review the installed add-on and its health; no installation is required for the portfolio.
+3. Compare available GuardDuty findings with Falco alerts and independent workload or audit evidence. Record any unavailable logs.
 
-## How it complements Falco
+## Optional read-only checks
 
-Falco is useful for transparent detection engineering, custom rules, and hands-on Kubernetes security validation. GuardDuty adds managed AWS detection coverage, AWS console findings, and integration with cloud incident response workflows.
+Before using these commands, confirm the approved account/region and the existing cluster context; `EKS_CLUSTER_NAME` and `AWS_REGION` are owner-supplied lab variables.
 
-## Validate the agent
+**Command 1 — See the existing GuardDuty add-on status.**
 
 ```bash
 aws eks describe-addon \
   --cluster-name "$EKS_CLUSTER_NAME" \
   --addon-name aws-guardduty-agent \
   --region "$AWS_REGION"
+```
 
+**Command 2 — List existing GuardDuty pods.**
+
+```bash
 kubectl get pods -A | grep -i guardduty
 ```
 
-If the add-on is not installed, confirm that GuardDuty Runtime Monitoring is enabled for the account and region.
+If records are unavailable, document the coverage gap; do not enable a service or create resources for this review.
 
-## Incident response value
-
-GuardDuty findings help responders understand suspicious runtime behavior from the AWS security perspective. Findings can be reviewed with Falco alerts, Kubernetes workload details, and AI-generated incident reports to support faster investigation and clearer response actions.
+[Cloud incident response](cloud-incident-response.md) · [Optional read-only investigation](threat-hunts/storm-3429-eks.md#10-optional-investigate-existing-aws-lab-telemetry)

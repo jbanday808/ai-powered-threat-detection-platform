@@ -1,166 +1,62 @@
-# GootLoader Incident Report
+# GootLoader incident report
 
-## Incident Summary
+[Case study](../README.md) · [Detailed supporting report](supporting-details.md)
 
-A GootLoader JavaScript malware sample named `Legal_Case_Documents_2026.js` was analyzed in an isolated malware analysis lab. The investigation identified obfuscated JavaScript, hidden string reconstruction, execution through `wscript.exe`, Windows DLL loading, registry queries, file activity, and a quick process exit. No child processes, domains, IP addresses, or persistence mechanisms were observed during the investigation.
+**Analyst:** Cyber Threat Hunter | Authorized cybersecurity training
 
-Simple explanation:
-This investigation confirmed that the file behaved like an obfuscated JavaScript malware sample designed to hide its real instructions.
+## Incident Response Summary
 
-## Incident Details
+**Category:** Malware investigation, High lab severity. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this training case. [CAT 7: Malicious Logic (Incident)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is illustrative only if malicious software installation is verified in a non-training environment and no higher-priority category applies. A malware alert or laboratory finding alone does not establish a production incident.
 
-| Field | Details |
-| --- | --- |
-| Incident Type | Malware Investigation |
-| Malware Family | GootLoader |
-| Severity | High |
-| Status | Closed |
-| Affected Environment | Controlled Windows malware analysis lab |
-| Primary File | `Legal_Case_Documents_2026.js` |
-| SHA-256 | `53f8a46c948c968fe753a5f723bdf99d3b3d141dc3dec3d8e36480975c7ce879` |
-| SHA-1 | `7b468a279606b62b0abe1a3e14aa16f0c9e6b93d` |
-| MD5 | `95238ad5a91d721c6e8fdf4c36187798` |
-| Execution Process | `wscript.exe` |
-| Network Domains | None observed |
-| Network IP Addresses | None observed |
+**Summary:** An isolated Windows analysis lab reviewed an obfuscated JavaScript sample associated with GootLoader. Windows Script Host activity, system library loading, registry queries and file activity were observed. No child processes, network destinations or persistence were observed during the controlled run.
 
-## Step 1: Initial Detection
+**What is an incident report?** A written record of a security investigation and its findings.
 
-A suspicious JavaScript file was identified and analyzed inside an isolated malware analysis lab.
+**How to read the results:** Verified findings are separate from unconfirmed activity.
 
-Simple explanation:
-This step confirmed that the file was suspicious and needed further investigation.
+## The 5 Ws
 
-## Step 2: Indicator Collection
+- **Who:** Cyber Threat Hunter.
+- **What:** Investigate the suspicious JavaScript file and its recorded Windows activity.
+- **When:** Date and exact time not established in the published incident record.
+- **Where:** Isolated Windows malware-analysis lab.
+- **Why:** Identify behavior and create defensible detection content.
 
-The sample name, file hashes, execution process, Microsoft Defender findings, and observed Indicators of Compromise were collected.
+## Key findings and response
 
-Simple explanation:
-Indicators are unique fingerprints that help analysts identify the same malware on other systems.
+- Windows Script Host activity and a quick process exit were recorded.
+- Obfuscation and hidden strings were identified in static analysis.
+- No child processes, network domains, IP addresses or persistence were observed within the monitored period.
+- YARA, Sigma, Suricata and Splunk detection content was documented; no production deployment or remediation was established.
 
-## Step 3: Threat Intelligence Review
+## Timeline of events
 
-MalwareBazaar, VirusTotal, and Microsoft Defender findings were reviewed to validate the malware family and known characteristics.
+Only recorded times are stated; where the source has no timestamp, the phase is listed.
 
-Simple explanation:
-Threat intelligence helps confirm whether the file has been seen before and how dangerous it may be.
+| Date/time or phase | Event |
+|---|---|
+| Identification | Sample and file hashes recorded. |
+| Analysis | Static and controlled runtime evidence reviewed. |
+| Detection and review | Detection content and ATT&CK mapping documented; case closed as training. |
 
-## Step 4: Static Analysis
+[Detailed supporting report](supporting-details.md).
 
-The JavaScript source code was analyzed to identify obfuscation techniques, injected functions, hidden string reconstruction, and suspicious code patterns.
+## Incident scoring and severity
 
-Simple explanation:
-Static analysis examines the file without relying only on what happens when it runs.
+High is the documented lab severity; no numeric operational incident score was recorded.
 
-## Step 5: Dynamic Analysis
+## What is Attack Disruption?
 
-Controlled runtime behavior was analyzed inside an isolated Windows lab while monitoring activity with Process Monitor and Microsoft Defender.
+Attack disruption means limiting suspected harmful activity. Detection alone does not establish that an automatic protective action occurred. Any operational containment decision requires authorized review.
 
-Observed behavior included:
+## Disposition and next action
 
-* `wscript.exe` execution
-* Windows DLL loading
-* Registry queries
-* File activity
-* Quick process exit
+**Disposition:** Closed: controlled analysis and documentation completed. No production compromise or verified endpoint remediation is claimed. CAT 0 is the training label; CAT 7 is not assigned as a production incident.
 
-Simple explanation:
-Dynamic analysis shows what the malware does while it is running in a safe environment.
+**Next action:** Retain the evidence and use the documented detections for authorized review. Corroborate any real-world match with endpoint telemetry.
 
-## Step 6: Behavior Review
+## Supporting evidence
 
-The observed execution flow was documented to verify whether additional malicious activity occurred.
+[Detailed findings and response guidance](supporting-details.md) · [Timeline](timeline.md) · [Dynamic analysis](dynamic-analysis.md) · [MITRE ATT&CK mapping](mitre-attack.md)
 
-Confirmed observations:
-
-* JavaScript executed through Windows Script Host (`wscript.exe`)
-* Registry queries observed
-* File activity observed
-* Process exited quickly
-* No child processes observed
-* No persistence observed
-* No network domains or IP addresses observed
-
-Simple explanation:
-This step records everything the malware actually did during testing.
-
-## Step 7: MITRE ATT&CK Mapping
-
-Confirmed behavior was mapped to MITRE ATT&CK techniques.
-
-* T1059.007 – Command and Scripting Interpreter: JavaScript
-* T1027 – Obfuscated Files or Information
-
-Simple explanation:
-MITRE ATT&CK helps describe malware behavior using a common industry framework.
-
-## Step 8: Detection Development
-
-Defensive detection content was created, including:
-
-* Custom YARA rule
-* Sigma rule
-* Suricata rule
-* IOC list
-* Splunk threat hunting queries
-
-Simple explanation:
-Detection content helps security teams identify similar threats more quickly.
-
-## Step 9: Containment Recommendations
-
-Recommended actions:
-
-* Block the SHA-256 hash.
-* Search endpoints for `Legal_Case_Documents_2026.js`.
-* Review Windows Script Host (`wscript.exe`) activity.
-* Review Microsoft Defender detections.
-* Investigate any systems where the sample is discovered.
-
-Simple explanation:
-Containment helps stop the malware from affecting additional systems.
-
-## Step 10: Eradication Recommendations
-
-Recommended actions:
-
-* Remove the malicious JavaScript file.
-* Confirm Microsoft Defender completed remediation if detected.
-* Perform a full antivirus scan.
-* Review for additional suspicious scripts.
-* Verify no related artifacts remain.
-
-Simple explanation:
-Eradication removes the malware and confirms the system has been cleaned.
-
-## Step 11: Recovery Recommendations
-
-Recommended actions:
-
-* Confirm endpoint protection is enabled.
-* Continue monitoring for suspicious script execution.
-* Verify no repeated detections occur.
-* Update detection rules as needed.
-* Maintain regular security monitoring.
-
-Simple explanation:
-Recovery ensures the system is safe before returning to normal operation.
-
-## Step 12: Lessons Learned
-
-Key lessons:
-
-* Obfuscated JavaScript can hide malicious behavior.
-* Static and dynamic analysis complement each other.
-* Microsoft Defender logs provide valuable investigation evidence.
-* YARA, Sigma, Splunk, and Suricata improve detection capabilities.
-* MITRE ATT&CK strengthens investigation reporting.
-
-Simple explanation:
-Each investigation helps analysts improve future malware detection and response.
-
-## Final Incident Status
-
-Status: Closed
-
-The GootLoader JavaScript sample was successfully analyzed in an isolated malware analysis lab. Static and dynamic analysis were completed, Microsoft Defender findings were reviewed, custom YARA, Sigma, Suricata, and Splunk detections were developed, MITRE ATT&CK techniques were mapped, and the investigation was fully documented. No network domains, IP addresses, child processes, or persistence mechanisms were observed during this controlled analysis.
+**Evidence handling:** Training findings are not evidence of a production incident. Preserve original evidence securely and distinguish observed behavior, suspected activity and recommended response.

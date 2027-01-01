@@ -1,3 +1,4 @@
+# Step 1: Load the PDF-building tools used to create an empty fillable incident report.
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
 from reportlab.lib.units import inch
@@ -5,6 +6,7 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import Table, TableStyle
 from reportlab.pdfbase.acroform import AcroForm
 
+# Step 2: Define the output filename and page layout.
 OUTPUT_PDF = '/mnt/data/incident_report_template_fillable.pdf'
 
 PAGE_W, PAGE_H = letter
@@ -18,6 +20,7 @@ LIGHT = colors.Color(0.90, 0.93, 0.96)
 BORDER = colors.Color(0.55, 0.60, 0.65)
 
 
+# Step 3: Define the shared page header, titles and field-label formatting.
 def draw_header(c, title, subtitle=None, page_num=1):
     c.setFillColor(HEADER)
     c.rect(0, PAGE_H - 0.42 * inch, PAGE_W, 0.42 * inch, fill=True, stroke=False)
@@ -49,6 +52,7 @@ def label(c, x, y, text, size=8):
     c.drawString(x, y, text)
 
 
+# Step 4: Define reusable input fields, checkboxes and report tables.
 def text_field(c, name, x, y, w, h, tooltip='', multiline=False, maxlen=5000, value=''):
     flags = 'multiline' if multiline else ''
     c.acroForm.textfield(
@@ -117,6 +121,7 @@ def table_lines(c, x, y, w, row_h, cols, rows, field_prefix):
     return y0 - rows*row_h
 
 
+# Page 1: Collect basic incident information and plain-language summaries.
 def add_page_1(c):
     draw_header(c, 'Fillable Cybersecurity Incident Report Template', 'Designed to reduce analyst reporting time', 1)
     y = TOP - 0.25*inch
@@ -160,6 +165,7 @@ def add_page_1(c):
     multi_box(c, 'incident_overview', LEFT, y - 0.85*inch, RIGHT-LEFT, 0.8*inch, 'What Happened?', 'Explain the incident in plain language for technical and non-technical readers.')
 
 
+# Page 2: Capture detection sources, initial triage and affected assets.
 def add_page_2(c):
     draw_header(c, 'Detection and Initial Analysis', page_num=2)
     y = TOP - 0.25*inch
@@ -189,6 +195,7 @@ def add_page_2(c):
     table_lines(c, LEFT, y - 0.2*inch, RIGHT-LEFT, 0.24*inch, cols, 5, 'scope')
 
 
+# Page 3: Organize recorded indicators and events in a timeline.
 def add_page_3(c):
     draw_header(c, 'Indicators of Compromise and Timeline', page_num=3)
     y = TOP - 0.25*inch
@@ -201,6 +208,7 @@ def add_page_3(c):
     table_lines(c, LEFT, y - 0.2*inch, RIGHT-LEFT, 0.24*inch, cols, 8, 'timeline')
 
 
+# Page 4: Provide fields for network, endpoint and file-analysis observations.
 def add_page_4(c):
     draw_header(c, 'Technical Analysis', page_num=4)
     y = TOP - 0.25*inch
@@ -217,6 +225,7 @@ def add_page_4(c):
     multi_box(c, 'malware_summary', LEFT, y - 0.7*inch, RIGHT-LEFT, 0.65*inch, 'Malware Summary', 'Summarize static or dynamic analysis findings in plain English.')
 
 
+# Page 5: Record candidate threat mappings, detection changes and evidence sources.
 def add_page_5(c):
     draw_header(c, 'MITRE ATT&CK and Detection Engineering', page_num=5)
     y = TOP - 0.25*inch
@@ -232,6 +241,7 @@ def add_page_5(c):
     multi_box(c, 'evidence_sources', LEFT, y - 0.75*inch, RIGHT-LEFT, 0.7*inch, 'Evidence Sources', 'List screenshots, logs, PCAPs, ticket numbers, SIEM searches, EDR events, or malware analysis reports.')
 
 
+# Page 6: Document the authorized incident response lifecycle.
 def add_page_6(c):
     draw_header(c, 'Incident Response Actions', page_num=6)
     y = TOP - 0.25*inch
@@ -256,6 +266,7 @@ def add_page_6(c):
         y -= 0.62*inch
 
 
+# Page 7: Capture recommendations, analyst conclusions and review approval.
 def add_page_7(c):
     draw_header(c, 'Recommendations and Closure', page_num=7)
     y = TOP - 0.25*inch
@@ -272,6 +283,7 @@ def add_page_7(c):
     two_col_fields(c, y, rows, 'closure')
 
 
+# Step 5: Assemble the seven pages and save the fillable template.
 def build_pdf(output=OUTPUT_PDF):
     c = canvas.Canvas(output, pagesize=letter)
     c.setTitle('Fillable Cybersecurity Incident Report Template')

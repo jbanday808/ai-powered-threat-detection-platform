@@ -1,34 +1,29 @@
 # Cloud Incident Response
 
-This project connects runtime detection, AI-assisted triage, investigation notes, and Markdown incident reports.
+Incident response is the process of investigating a security alert, deciding whether there is a real problem, and documenting an authorized response.
 
-## Detection
+**Current platform:** local rule-based Python creates a draft from Falco-style JSON. Model-backed enrichment is planned. The tool does not deploy workloads, modify AWS or perform containment.
 
-Falco detects suspicious container behavior such as shell execution or writes to sensitive paths. GuardDuty Runtime Monitoring adds AWS-native findings for runtime activity observed in the EKS environment.
+## Step-by-step reviewer workflow
 
-## Triage
+| Step | What to do | Expected result |
+|---|---|---|
+| 1. Detect | Open a [sample alert](../ai-triage/sample-alerts/terminal-shell-t1059.json). | Identify what was reported and when. |
+| 2. Preserve | Keep the original JSON unchanged. | Evidence can be checked later. |
+| 3. Triage | Follow the [five-minute reviewer guide](tester-guide.md). | A local draft report is produced. |
+| 4. Investigate | Compare the source alert, workload context, authorized activity and any independent logs. | Facts and missing evidence are documented separately. |
+| 5. Decide | Record whether unauthorized activity is confirmed, ruled out or still inconclusive. | A human-owned disposition. |
+| 6. Respond | If confirmed, escalate to the authorized incident owner for containment and recovery. | Approved next action, not an automatic operation. |
+| 7. Document | Use the standard [IR summary](examples/terminal-shell-review.md). | Another analyst can understand and review the evidence. |
 
-The current rule-based triage workflow reads Falco-style JSON alerts locally, extracts context, reports candidate MITRE ATT&CK mappings from the alert tags, and produces a plain-English summary. It does not send data to a model or AWS. Model-backed enrichment is a future enhancement.
+## Incident report format
 
-## Investigation
+Every formatted summary includes the incident response summary, the 5 Ws (Who, What, When, Where, Why), key findings, timeline, severity, attack-disruption context, disposition, next action and links to evidence.
 
-Analysts review the affected namespace, pod, container image, command, severity, and related AWS findings. GuardDuty findings can be used with Falco alerts to confirm whether the behavior is isolated, expected, or suspicious.
+- [Example container shell IR summary](examples/terminal-shell-review.md) and its [original generated output](examples/terminal-shell-generated-report.md).
+- [Eight historical triage summaries](../ai-triage/reports/README.md).
+- [Six case-study incident reports](../case-studies/README.md).
 
-## Recommended actions
+No AWS deployment is needed. On an already-running, authorized lab, Falco and GuardDuty evidence may be compared with workload and audit records. An alert or a generated summary alone is not proof of compromise.
 
-Recommended actions include validating the activity owner, preserving logs, reviewing deployment history and corroborating the alert. Any containment or recovery requires verified evidence and the authorized incident or workload owner. The tool does not execute response actions.
-
-## Markdown incident reports
-
-The triage script creates Markdown incident reports in `ai-triage/reports`. Reports include the incident summary, source alert priority, candidate MITRE ATT&CK technique, detection rule, affected workload context, evidence gaps, and recommended actions. Disposition remains pending human review until corroborated. The local [tester guide](tester-guide.md) demonstrates this workflow without deployment.
-
-## AI triage workflow
-
-```text
-Falco Alert or GuardDuty Finding
--> Review Runtime Context
--> Run AI Triage
--> Investigate Workload and AWS Evidence
--> Document Recommended Actions
--> Save Markdown Incident Report
-```
+[Complete reviewer and analyst guide](portfolio-guide.md) · [Detection evaluation](detection-evaluation-matrix.md)

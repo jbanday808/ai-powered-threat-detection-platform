@@ -1,5 +1,7 @@
 # EKS Foundation
 
+> **Review boundary:** Run independent verification steps separately. Cloud changes or deletion require an explicit owner-approved plan and cost review; do not bypass manual approval. Existing historical cleanup and runtime-validation sequences are retained as references, not reviewer instructions.
+
 This directory creates the Amazon EKS foundation for the `ai-eks-threat-hunting-platform` project.
 
 The environment is fully deployed using Terraform and includes networking, Kubernetes infrastructure, container deployment support, runtime security monitoring, and GitHub Actions integration.
@@ -80,9 +82,15 @@ Create the backend resources before initializing this module.
 
 Initialize Terraform:
 
+**Command 1 — Enter the indicated folder.**
+
 ```bash
 cd terraform/eks
+```
 
+**Command 2 — Initialize Terraform.**
+
+```bash
 terraform init
 ```
 
@@ -161,9 +169,15 @@ kubectl get namespaces
 
 ### Verify EKS Cluster
 
+**Command 1 — Inspect existing Kubernetes resources.**
+
 ```bash
 kubectl get nodes
+```
 
+**Command 2 — Inspect existing Kubernetes resources.**
+
+```bash
 kubectl get namespaces
 ```
 
@@ -174,9 +188,15 @@ Expected Result:
 
 ### Verify AI Triage Deployment
 
+**Command 1 — Inspect existing Kubernetes resources.**
+
 ```bash
 kubectl get deployment -n detection-lab
+```
 
+**Command 2 — Inspect existing Kubernetes resources.**
+
+```bash
 kubectl get pods -n detection-lab
 ```
 

@@ -1,136 +1,62 @@
-# Lumma Stealer Incident Report
+# Lumma Stealer incident report
 
-## Incident Summary
+[Case study](../README.md) · [Detailed supporting report](supporting-details.md)
 
-A Lumma Stealer malware sample named `Invoice_2026.exe` was analyzed in an isolated lab. The sample showed signs of browser credential theft, password decryption, privilege access attempts, and local system discovery.
+**Analyst:** Cyber Threat Hunter | Authorized cybersecurity training
 
-Simple explanation:
-This investigation confirmed that the file behaved like credential theft malware.
+## Incident Response Summary
 
-## Incident Details
+**Category:** Credential theft malware investigation, High lab severity. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this training case. [CAT 7: Malicious Logic (Incident)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is illustrative only if malicious software installation is verified in a non-training environment and no higher-priority category applies. A malware alert or laboratory finding alone does not establish a production incident.
 
-| Field                | Details                                                            |
-| -------------------- | ------------------------------------------------------------------ |
-| Incident Type        | Malware Investigation                                              |
-| Malware Family       | Lumma Stealer / SalatStealer                                       |
-| Severity             | High                                                               |
-| Status               | Closed                                                             |
-| Affected Environment | Controlled Windows analysis lab                                    |
-| Primary File         | `Invoice_2026.exe`                                                 |
-| SHA256               | `3368d54f30631c9e305f6df3464e08b6b4f24eebdb605240c44b144deed717fa` |
-| MD5                  | `c83776891f0407e6401a7d7004691f86`                                 |
-| Observed IP          | `104.21.63.184`                                                    |
+**Summary:** An isolated Windows lab examined the Lumma Stealer / SalatStealer sample. Static findings suggest browser credential access capabilities, and monitoring recorded process, file and network activity. Actual theft of real passwords was not verified.
 
-## Step 1: Initial Detection
+**What is an incident report?** A written record of a security investigation and its findings.
 
-A suspicious executable was identified and reviewed as part of the Lumma Stealer malware investigation.
+**How to read the results:** Verified findings are separate from unconfirmed activity.
 
-Simple explanation:
-This step confirmed that the file was suspicious and required deeper investigation.
+## The 5 Ws
 
-## Step 2: Indicator Collection
+- **Who:** Cyber Threat Hunter.
+- **What:** Assess a suspected information-stealing executable.
+- **When:** Date and exact time not established in the published incident record.
+- **Where:** Controlled Windows analysis lab.
+- **Why:** Understand credential exposure risk and improve detection.
 
-Collect the file name, hashes, Defender threat names, process name, and observed IP address.
+## Key findings and response
 
-Simple explanation:
-Indicators are like fingerprints that help analysts find related malicious activity.
+- Static analysis identified indicators consistent with credential collection and system discovery.
+- Noriben, Process Monitor and Defender telemetry supported the investigation; the published report lists one observed IP.
+- A network destination alone does not establish malicious ownership or successful exfiltration.
+- YARA, IOC review and Splunk hunting content were documented. Actual credential theft and complete remediation were not independently verified.
 
-## Step 3: Threat Intelligence Review
+## Timeline of events
 
-Review MalwareBazaar, VirusTotal, and Microsoft Defender findings.
+Only recorded times are stated; where the source has no timestamp, the phase is listed.
 
-Simple explanation:
-Threat intelligence helped confirm that the file and related indicators were suspicious.
+| Date/time or phase | Event |
+|---|---|
+| Identification | Sample, hashes and reputation reviewed. |
+| Analysis | Static and recorded runtime evidence assessed. |
+| Detection and review | Indicators, detection content and response recommendations documented. |
 
-## Step 4: Static Analysis
+[Detailed supporting report](supporting-details.md).
 
-Analyze the sample with IDA Pro to identify strings, functions, imports, browser credential references, and password-related indicators.
+## Incident scoring and severity
 
-Simple explanation:
-Static analysis lets analysts inspect the file without relying only on what it does when it runs.
+High is the documented lab severity and describes potential harm; no numeric incident score is recorded.
 
-## Step 5: Dynamic Analysis
+## What is Attack Disruption?
 
-Use Noriben, Process Monitor, and Microsoft Defender telemetry in a controlled lab.
+Attack disruption means limiting suspected harmful activity. Detection alone does not establish that an automatic protective action occurred. Any operational containment decision requires authorized review.
 
-Simple explanation:
-Dynamic analysis shows what the malware does when it runs in a safe lab environment.
+## Disposition and next action
 
-## Step 6: Credential Theft Review
+**Disposition:** Closed: lab investigation completed. Successful credential theft, production compromise and full remediation are not established. CAT 0 is the training label; CAT 7 is not assigned as a production incident.
 
-Document browser credential functions including Chrome login collection, Edge login collection, password decryption, DPAPI, and Chromium master key access.
+**Next action:** Preserve evidence; if related activity is found in an authorized environment, verify affected accounts and seek approval for containment and credential rotation.
 
-Simple explanation:
-This step shows whether the malware is designed to steal saved browser passwords.
+## Supporting evidence
 
-## Step 7: MITRE ATT&CK Mapping
+[Detailed findings and response guidance](supporting-details.md) · [Static analysis](static-analysis.md) · [Dynamic analysis](dynamic-analysis.md) · [MITRE ATT&CK mapping](mitre-attack.md)
 
-Map observed behavior to MITRE ATT&CK.
-
-Simple explanation:
-MITRE ATT&CK helps describe attacker behavior in a standard way.
-
-## Step 8: Detection Development
-
-Create YARA rules, IOC lists, and Splunk threat hunting queries.
-
-Simple explanation:
-Detection content helps security teams find similar threats faster in the future.
-
-## Step 9: Containment Recommendations
-
-Recommended actions:
-
-* Block the SHA256 hash.
-* Search endpoints for `Invoice_2026.exe`.
-* Review Defender detections for SalatStealer and Lumma Stealer.
-* Review suspicious access to browser credential stores.
-* Isolate any affected system if found in production.
-
-Simple explanation:
-Containment helps stop the threat from spreading or continuing to run.
-
-## Step 10: Eradication Recommendations
-
-Recommended actions:
-
-* Remove malicious files.
-* Confirm Defender remediation completed successfully.
-* Re-scan the affected system.
-* Review startup locations for persistence.
-* Confirm no additional suspicious artifacts remain.
-
-Simple explanation:
-Eradication removes the malware and related artifacts from the system.
-
-## Step 11: Recovery Recommendations
-
-Recommended actions:
-
-* Confirm endpoint protection is active.
-* Monitor for reinfection.
-* Validate that blocked indicators are not seen again.
-* Rotate passwords if credential theft is suspected.
-* Update detections and documentation.
-
-Simple explanation:
-Recovery makes sure the system is safe before returning to normal use.
-
-## Step 12: Lessons Learned
-
-Key lessons:
-
-* Browser credential stores are a common malware target.
-* Static and dynamic analysis provide different views of malware behavior.
-* Defender telemetry is useful for confirming detection and remediation.
-* MITRE ATT&CK improves reporting quality.
-* Detection rules strengthen future response.
-
-Simple explanation:
-Lessons learned help improve future investigations and reduce response time.
-
-## Final Incident Status
-
-Status: Closed
-
-The Lumma Stealer sample was analyzed, indicators were validated, detections were developed, response recommendations were documented, and the investigation was completed.
+**Evidence handling:** Training findings are not evidence of a production incident. Preserve original evidence securely and distinguish observed behavior, suspected activity and recommended response.
