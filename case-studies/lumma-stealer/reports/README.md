@@ -1,9 +1,17 @@
 # Lumma Stealer — Investigation reports
 
-Recorded findings, conclusions and limitations for the Lumma Stealer case.
+Start with the [Incident Response Summary](incident-report.md): the 5 Ws, findings, timeline, disposition and next action. The [detailed supporting report](supporting-details.md) contains the historical technical findings and references.
 
-**Included:** 8 existing files in this folder. Original artifacts remain unchanged.
+## Additional analysis
 
-**Case overview:** [Lumma Stealer](../../../case-studies/lumma-stealer/README.md). Work with the recorded evidence and documented findings only.
+- [dynamic analysis](dynamic-analysis.md)
+- [lessons learned](lessons-learned.md)
+- [mitre attack](mitre-attack.md)
+- [reverse engineering](reverse-engineering.md)
+- [splunk threat hunting](splunk-threat-hunting.md)
+- [static analysis](static-analysis.md)
+- [threat intelligence report](threat-intelligence-report.md)
 
-**Step-by-step review:** [Nested folder guide](../../../docs/subfolder-guide.md#case-study-review) · [Project overview](../../../README.md).
+**How to review:** Read the summary first, then check the linked evidence and note any missing information. These are training investigations; do not execute malware or captured commands.
+
+[Case overview](../README.md) · [Case-study index](../../README.md) · [Project review guide](../../../docs/portfolio-guide.md)

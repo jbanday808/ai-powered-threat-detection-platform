@@ -1,37 +1,58 @@
-# Incident Report: File Write Under /etc
+# Incident Report: Unexpected configuration-directory write
 
-## Executive Summary
+[Report index](README.md) · [Original historical draft](historical/write-under-etc-report.md)
 
-Falco detected a file write under `/etc` inside a Kubernetes container. The `/etc` directory commonly stores system and application configuration files, so unexpected writes in this location may indicate tampering or persistence behavior.
+**Analyst:** Cyber Threat Hunter | Portfolio training example
 
-## Detection Details
+## Incident Response Summary
 
-| Field | Value |
-| ----- | ----- |
-| Detection Rule | AI Write Under Etc In Container |
-| Severity | Warning |
-| MITRE ATT&CK | T1037 - Boot or Logon Initialization Scripts |
-| Namespace | production |
-| Pod | checkout-api-6f7c9d9f9d-2k7mx |
-| Container | checkout-api |
-| File Path | /etc/falco-phase3-test |
-| Observed Command | sh -c echo test > /etc/falco-phase3-test |
+**Category:** Container security, WARNING source alert priority; training example, not a confirmed incident.
 
-## Business Impact
+**Summary:** The lab example reports a file write under the container configuration directory. Such a change could be routine testing or an unexpected modification.
 
-Unexpected changes under `/etc` can affect application behavior, weaken security settings, or support persistence. In a production workload, this activity should be reviewed even if the container is expected to be short-lived.
+**What is an incident report?** A written record of a security investigation and its findings.
 
-If unauthorized, this activity may indicate that an attacker is attempting to modify configuration or prepare the environment for further actions.
+**How to read the results:** This historical draft describes one example alert; independent evidence and human review are required before confirming an incident.
 
-## Recommended Response
+## The 5 Ws
 
-1. Confirm whether the file write was part of an approved test or deployment process.
-2. Review the modified path and compare it against the expected container baseline.
-3. Check for additional file writes, shell activity, or privilege escalation attempts.
-4. Inspect the container image and deployment configuration.
-5. Redeploy the workload from a trusted image if the change was unauthorized.
-6. Preserve Falco alerts and Kubernetes logs for incident documentation.
+- **Who:** Analyst reviewing the example; initiating account not confirmed.
+- **What:** Unexpected configuration-directory write.
+- **When:** Not recorded in the historical report.
+- **Where:** Example namespace `production`, pod `checkout-api-6f7c9d9f9d-2k7mx`.
+- **Why:** Determine whether the activity was authorized or requires investigation.
 
-## Status
+## Key findings and response
 
-Initial triage report prepared for analyst review.
+- The source alert reports WARNING priority and unexpected configuration-directory write.
+- Candidate MITRE ATT&CK mapping: T1037 (historical candidate; a write alone does not establish initialization-script persistence).
+- Check the affected file against the expected configuration and deployment record.
+- No compromise, containment, credential exposure or recovery action is confirmed by this draft.
+
+## Timeline of events
+
+| Date/time or phase | Event |
+|---|---|
+| Alert time not established | Example alert recorded in the historical draft. |
+| Historical report preparation | Draft prepared for analyst review. |
+| Pending review | Confirm the activity owner, authorization and supporting evidence. |
+
+## Incident scoring and severity
+
+WARNING is the source alert priority, not a final incident severity or Microsoft Defender priority score.
+
+## What is Attack Disruption?
+
+Limiting suspected harmful activity after it is identified. No automatic containment or response was performed by this report.
+
+## Disposition and next action
+
+**Disposition:** Inconclusive; pending human review. This training example is not proof of compromise.
+
+**Next action:** Preserve the alert, compare with authorized activity records and corroborate with independent telemetry. Obtain approval before any containment action.
+
+## Supporting evidence
+
+[Original historical draft](historical/write-under-etc-report.md) · [Related sample alert](../sample-alerts/write-under-etc-t1037.json) · [Reviewer guide](../../docs/tester-guide.md)
+
+**Evidence handling:** The related fixture is an example, not verified provenance for this historical report. Repeated drafts with matching context do not establish separate incidents.

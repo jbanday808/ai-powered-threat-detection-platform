@@ -1,45 +1,62 @@
-# RemcosRAT HTA Incident Report
+# RemcosRAT HTA incident report
 
-## Executive Summary
+[Case study](../README.md) · [Detailed supporting report](supporting-details.md)
 
-The investigation identified an obfuscated HTA-based loader associated with RemcosRAT. The file concealed PowerShell and Base64-encoded content designed to retrieve data and load .NET code into memory. Noriben recorded a connection to `66.63.170.34:80`, and Microsoft Defender detected and remediated the malicious activity.
+**Analyst:** Cyber Threat Hunter | Authorized cybersecurity training
 
-Final verification found no active RemcosRAT process, no Caspol process, and no persistence.
+## Incident Response Summary
 
-Simple explanation: A concealed remote-access threat attempted to communicate externally, but Defender removed it and no continuing infection was found.
+**Category:** Remote-access malware investigation; lab severity not assigned in the source report; training and exercises only.
 
-## Incident Overview
+**Summary:** A concealed HTA-based threat was investigated in an isolated Windows lab. Monitoring recorded an attempted external HTTP connection and Microsoft Defender reported remediation. Final checks found no active RemcosRAT or Caspol process and no observed persistence.
 
-| Field | Finding |
-| --- | --- |
-| Threat family | RemcosRAT |
-| Investigated file | `shell.hta` |
-| Delivery context | Phishing-related HTA |
-| Observed connection | `66.63.170.34:80` over HTTP |
-| Endpoint response | Microsoft Defender detection and remediation |
-| Final status | No active process or persistence found |
+**What is an incident report?** A written record of a security investigation and its findings.
 
-## What Happened
+**How to read the results:** Verified findings are separate from unconfirmed activity.
 
-The HTA used `boroc` obfuscation and Base64 encoding to conceal a PowerShell loader. Defensive analysis showed references to `optimized_MSI.png`, string extraction and transformation steps, and .NET memory-loading functions. Noriben then recorded PowerShell attempting an external HTTP connection.
+## The 5 Ws
 
-Simple explanation: The file used several layers to make harmful behavior difficult to recognize.
+- **Who:** Cyber Threat Hunter.
+- **What:** Investigate suspicious script activity and verify the reported endpoint response.
+- **When:** Date and exact time not established in the published incident record.
+- **Where:** Isolated Windows malware-analysis virtual machine.
+- **Why:** Determine whether a remote-access threat remained active after detection.
 
-## Detection and Response
+## Key findings and response
 
-| Question | Answer |
-| --- | --- |
-| What was detected? | Concealed PowerShell activity, decoding behavior, memory-loading references, and an external connection. |
-| What was blocked? | Microsoft Defender detected and remediated the malicious PowerShell activity. |
-| Was malware still running? | No active RemcosRAT or Caspol process was found during verification. |
-| Was persistence found? | No persistence was observed after remediation. |
+- Static inspection identified concealed script and memory-loading indicators.
+- Noriben recorded an external HTTP connection attempt.
+- Microsoft Defender reported detection and remediation; no active RemcosRAT or Caspol process was found in the reported final checks.
+- No persistence was observed in the reviewed evidence. Successful remote attacker access was not established.
 
-## Indicators
+## Timeline of events
 
-The investigation identified the IP addresses `66.63.170.34` and `173.231.188.244`, the domains `as.al` and `geoplugin.net`, the filename `shell.hta`, and SHA256 `d113f72b9248e3a89d72d1238a8465af7857822b82951681cff22391ffff3039`. These indicators should be reviewed with endpoint, DNS, proxy, and timing context.
+Only recorded times are stated; where the source has no timestamp, the phase is listed.
 
-## Conclusion
+| Date/time or phase | Event |
+|---|---|
+| Identification | Suspicious HTA and static evidence reviewed. |
+| Detection | Monitoring recorded an external connection attempt and Defender reported remediation. |
+| Verification | Process and persistence checks found no continuing activity in the reviewed evidence. |
 
-The investigation produced clear file, network, and behavior evidence for defensive hunting. Microsoft Defender remediated the threat, and the post-analysis checks found no active infection or persistence.
+[Detailed supporting report](supporting-details.md).
 
-[Back to the case study](../README.md)
+## Incident scoring and severity
+
+The source report does not assign a severity or numeric Microsoft Defender priority score.
+
+## What is Attack Disruption?
+
+Attack disruption means limiting suspected harmful activity. Detection alone does not establish that an automatic protective action occurred. Any operational containment decision requires authorized review.
+
+## Disposition and next action
+
+**Disposition:** Training investigation completed; reported remediation and final checks support no observed continuing activity. They do not prove exhaustive eradication.
+
+**Next action:** Preserve the record and reconcile remediation evidence. Use authorized endpoint and network monitoring for any future matching activity.
+
+## Supporting evidence
+
+[Detailed findings and response guidance](supporting-details.md) · [Static analysis](static-analysis.md) · [Dynamic analysis](dynamic-analysis.md) · [MITRE ATT&CK mapping](mitre-attack.md)
+
+**Evidence handling:** Training findings are not evidence of a production incident. Preserve original evidence securely and distinguish observed behavior, suspected activity and recommended response.

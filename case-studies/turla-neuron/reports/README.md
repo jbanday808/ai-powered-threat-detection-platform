@@ -1,9 +1,7 @@
 # Turla Neuron — Investigation reports
 
-Recorded findings, conclusions and limitations for the Turla Neuron case.
+Start with the [Incident Response Summary](incident-report.md): the 5 Ws, findings, timeline, disposition and next action. The [detailed supporting report](supporting-details.md) contains the historical technical findings and references.
 
-**Included:** 1 existing file in this folder. Original artifacts remain unchanged.
+**How to review:** Read the summary first, then check the linked evidence and note any missing information. These are training investigations; do not execute malware or captured commands.
 
-**Case overview:** [Turla Neuron](../../../case-studies/turla-neuron/README.md). Work with the recorded evidence and documented findings only.
-
-**Step-by-step review:** [Nested folder guide](../../../docs/subfolder-guide.md#case-study-review) · [Project overview](../../../README.md).
+[Case overview](../README.md) · [Case-study index](../../README.md) · [Project review guide](../../../docs/portfolio-guide.md)
