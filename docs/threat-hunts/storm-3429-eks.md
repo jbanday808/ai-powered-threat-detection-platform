@@ -155,7 +155,7 @@ python3 ai-triage/triage.py --report-dir ../reports ../evidence/raw/expected-mai
 ls -lh ../reports
 ```
 
-**Expected:** Three new timestamped Markdown reports in the separate reports folder. Each is a draft for analyst review. Open each report using a text editor and match it to its source alert ID. Confirm what evidence is recorded, what is missing and which recommendations are appropriate.
+**Expected:** Three new timestamped Markdown reports in the separate reports folder. Each is a draft for analyst review, derived from the same input JSON rather than an independent source of corroboration. Open each report using a text editor and match it to its source alert ID. Confirm what evidence is recorded, what is missing and which recommendations are appropriate.
 
 Screenshot: `08_draft_incident_reports.png`.
 
