@@ -1,6 +1,6 @@
 # Incident Report: Container shell activity
 
-[IR report index](../../ai-triage/reports/README.md) · [Formatted generated-report summary](terminal-shell-generated-report.md) · [Original generated report](terminal-shell-generated-output.md) · [Source alert](../../ai-triage/sample-alerts/terminal-shell-t1059.json)
+[IR report index](../../ai-triage/reports/README.md) · [Original generated report](terminal-shell-generated-output.md) · [Source alert](../../ai-triage/sample-alerts/terminal-shell-t1059.json)
 
 **Analyst:** Cyber Threat Hunter | Portfolio lab example
 
@@ -54,8 +54,10 @@ Attack disruption limits suspected harmful activity. This offline example does n
 
 **Next action:** Preserve the alert, validate whether the shell was authorized, review the relevant audit and runtime evidence, and escalate any confirmed unauthorized activity to the authorized incident owner.
 
+**Handoff:** “Synthetic shell alert reviewed. Source timestamps conflict; authorization and impact remain unverified.”
+
 ## Supporting evidence
 
 [Raw sample alert](../../ai-triage/sample-alerts/terminal-shell-t1059.json) · [Original generated report](terminal-shell-generated-output.md) · [Five-minute reviewer guide](../tester-guide.md) · [Detection Evaluation Matrix](../detection-evaluation-matrix.md)
 
-**Evidence handling:** This is a formatted analyst summary of a synthetic alert. The original output is preserved separately; no model execution, cloud deployment or autonomous incident response was performed.
+**Evidence handling:** This is the single formatted analyst summary of a synthetic alert. The exact original generated output is preserved separately; it is not an additional incident. No model execution, cloud deployment or autonomous incident response was performed.
