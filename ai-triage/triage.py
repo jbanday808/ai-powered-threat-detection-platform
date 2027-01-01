@@ -322,9 +322,9 @@ def event_time_evidence(alert: dict[str, Any]) -> tuple[str, list[str]]:
         return primary, notes
     raw = fields["evt.time"]
     value = _scalar(raw)
-    # Accept an integer nanosecond timestamp; do not reinterpret seconds, floats,
-    # or ambiguous time-of-day strings as an epoch value.
-    if value is None or not re.fullmatch(r"[0-9]{16,19}", value, re.ASCII):
+    # The field contract supplies nanoseconds; do not infer units from digit count.
+    # Accept signed integers within a bounded length, rejecting floats and time strings.
+    if value is None or not re.fullmatch(r"[+-]?[0-9]{1,21}", value, re.ASCII):
         notes.append("output_fields.evt.time is present but not a recognized integer epoch-nanosecond timestamp; validate the source.")
         return primary, notes
     try:

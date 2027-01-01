@@ -188,10 +188,12 @@ class EvidenceFormattingTests(unittest.TestCase):
             known.write_text('{}', encoding="utf-8")
             self.assertFalse(module.analyze_alert(known)["training"])
             bundled = (ROOT / "ai-triage/sample-alerts/terminal-shell-t1059.json").read_bytes()
-            known.write_bytes(bundled)
-            self.assertTrue(module.analyze_alert(known)["training"])
-            known.write_bytes(bundled.replace(b"\n", b"\r\n"))
-            self.assertTrue(module.analyze_alert(known)["training"])
+            lf = bundled.replace(b"\r\n", b"\n")
+            for variant in (lf, lf.replace(b"\n", b"\r\n")):
+                known.write_bytes(variant)
+                self.assertTrue(module.analyze_alert(known)["training"])
+            known.write_bytes(lf.replace(b"\n", b"\r\r\n"))
+            self.assertFalse(module.analyze_alert(known)["training"])
 
     def test_conflicting_source_event_times_visible_in_both_outputs(self):
         record = TRIAGE.analyze_alert(ROOT / "ai-triage/sample-alerts/terminal-shell-t1059.json")
@@ -214,6 +216,22 @@ class EvidenceFormattingTests(unittest.TestCase):
         _, notes = TRIAGE.event_time_evidence(alert)
         self.assertTrue(any("same instant" in note for note in notes))
         self.assertFalse(any("Conflicting" in note for note in notes))
+        for value, iso, expected in (
+            (0, "1970-01-01T00:00:00Z", "same instant"),
+            ("+1", "1970-01-01T00:00:00.000000001Z", "same instant"),
+            (-1, "1969-12-31T23:59:59.999999999Z", "same instant"),
+            (1, "1970-01-01T00:00:00Z", "Conflicting event timestamps"),
+            (-1, "1970-01-01T00:00:00Z", "Conflicting event timestamps"),
+        ):
+            with self.subTest(value=value, iso=iso):
+                _, notes = TRIAGE.event_time_evidence({"time": iso, "output_fields": {"evt.time": value}})
+                self.assertTrue(any(expected in note for note in notes), notes)
+        for value in (True, 1.0, "1.0", "1e3", "0" * 22):
+            with self.subTest(value=value):
+                _, notes = TRIAGE.event_time_evidence({"output_fields": {"evt.time": value}})
+                self.assertTrue(any("not a recognized" in note for note in notes), notes)
+        _, notes = TRIAGE.event_time_evidence({"output_fields": {"evt.time": "9" * 21}})
+        self.assertTrue(any("could not be normalized" in note for note in notes), notes)
 
     def test_unverified_alternate_timestamp_does_not_replace_primary(self):
         label, notes = TRIAGE.event_time_evidence({"output_fields": {"evt.time": 1781718622000000000}})
