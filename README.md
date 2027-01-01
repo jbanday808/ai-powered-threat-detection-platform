@@ -77,5 +77,5 @@ Review sanitized evidence only. No AWS deployment, malware execution or cloud re
 
 [Feedback template](.github/ISSUE_TEMPLATE/portfolio-feedback.md) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Changelog](CHANGELOG.md)
 
-**James Banday** — Threat Hunting | Cloud Security | Incident Response  
+**James Banday** — Threat Hunting | Detection Engineer | Cyber Intrusion Analysis | Cloud Security | Kubernetes | DevSecOps | Incident Response  
 [GitHub](https://github.com/jbanday808) · [LinkedIn](https://www.linkedin.com/in/james-allen-morta-banday-62a391128/)
