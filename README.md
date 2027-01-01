@@ -33,7 +33,7 @@ The local workflow reads JSON and prints a reviewable analysis; no AWS account, 
 | Metric | Result |
 |---|---:|
 | [Automated GitHub Actions workflows](.github/workflows/) | 5 |
-| [Automated tests](tests/) | 11 (3 original + 5 reviewer workflow checks + 3 evaluation checks) |
+| [Automated tests](tests/) | 14 (3 original + 5 reviewer workflow checks + 3 evaluation checks + 3 evidence formatting checks) |
 | [Sample security alerts](ai-triage/sample-alerts/) | 3 |
 | [Incident-report examples](ai-triage/reports/) | 8 |
 | [Malware investigation case studies](case-studies/) | 6 |

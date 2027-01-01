@@ -4,7 +4,7 @@
 
 ## Incident Summary
 
-WARNING alert from rule 'AI Shell Spawned Inside Container' in pod 'checkout-api-6f7c9d9f9d-2k7mx' within namespace 'production'. Observed command: sh. Candidate MITRE ATT&amp;CK technique from alert tags: T1059.
+WARNING alert from rule 'AI Shell Spawned Inside Container' in pod 'checkout\-api\-6f7c9d9f9d\-2k7mx' within namespace 'production'\. Observed command: sh\. Candidate MITRE ATT&amp;CK technique from alert tags: T1059\.
 
 ## Severity
 
@@ -24,27 +24,29 @@ production
 
 ## Pod
 
-checkout-api-6f7c9d9f9d-2k7mx
+checkout\-api\-6f7c9d9f9d\-2k7mx
 
 ## Command Observed
 
+```text
 sh
+```
 
 ## Evidence Context
 
-- Alert ID: falco-alert-terminal-shell-t1059
-- Event time: 2026-06-17T15:10:22Z
+- Alert ID: falco\-alert\-terminal\-shell\-t1059
+- Event time: 2026\-06\-17T15:10:22Z
 - Source: syscall
-- Container: checkout-api
-- Image repository: example/checkout-api
-- Image tag: 1.4.2
+- Container: checkout\-api
+- Image repository: example/checkout\-api
+- Image tag: 1\.4\.2
 - Reported process user: root
-- Parent process: containerd-shim
+- Parent process: containerd\-shim
 - Observed file path: Not provided
 
 ## Risk Assessment
 
-WARNING alert priority: shell or exec activity inside a container may indicate hands-on-keyboard access, troubleshooting activity, or unauthorized command execution.
+WARNING alert priority: shell or exec activity inside a container may indicate hands\-on\-keyboard access, troubleshooting activity, or unauthorized command execution\.
 
 ## Evidence Gaps and Disposition
 

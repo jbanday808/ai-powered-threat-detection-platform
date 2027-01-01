@@ -1,6 +1,11 @@
 # Changelog
 
-## v0.1.0 — portfolio release candidate
+## Unreleased
+
+- Preserve repeated interior spaces in observed evidence, escape Markdown-sensitive list and separator punctuation, and render command evidence in a protected text block.
+- Added three regression checks for evidence formatting.
+
+## v0.1.0 — portfolio release
 
 - Five-minute reviewer guide, browser-readable example report and no-report local usage.
 - Rule-based triage with explicit evidence gaps, alert priority separated from confirmed severity, and human-reviewed recommended actions.

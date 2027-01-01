@@ -51,13 +51,20 @@ def display_value(value: Any, default: str = "Not provided") -> str:
     if not isinstance(value, (str, int, float)) or isinstance(value, bool):
         return default
     printable = "".join(char if char.isprintable() else " " for char in str(value))
-    result = " ".join(printable.split())
+    result = printable.strip()  # Preserve repeated interior spaces in evidence.
     return (result[:512] + " [truncated]" if len(result) > 512 else result) or default
 
 
 def markdown_text(value: str) -> str:
     """Escape input text so report fields are not interpreted as Markdown."""
-    return re.sub(r"([\\`*_{}\[\]()#!|~])", lambda match: chr(92) + match.group(0), html.escape(value, quote=False))
+    return re.sub(r"([\\`*_{}\[\]()#!|~+.\-])", lambda match: chr(92) + match.group(0), html.escape(value, quote=False))
+
+
+def markdown_evidence(value: str) -> str:
+    """Use a text code fence so rendered evidence retains interior spacing."""
+    longest = max((len(run) for run in re.findall(r"`+", value)), default=0)
+    fence = "`" * max(3, longest + 1)
+    return f"{fence}text\n{value}\n{fence}"
 
 
 def extract_technique(alert: dict[str, Any]) -> str:
@@ -254,7 +261,7 @@ def report_markdown(analysis: dict[str, Any]) -> str:
         "",
         "## Command Observed",
         "",
-        markdown_text(context["command"]),
+        markdown_evidence(context["command"]),
         "",
         "## Evidence Context",
         "",
