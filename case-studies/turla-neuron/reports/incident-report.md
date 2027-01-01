@@ -6,13 +6,13 @@
 
 **Category:** Remote-access malware and service persistence investigation; lab severity not assigned. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this training case. [CAT 7: Malicious Logic (Incident)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is illustrative only if malicious software installation is verified in a non-training environment and no higher-priority category applies. A malware alert or laboratory finding alone does not establish a production incident.
 
-**Summary:** On **July 22, 2026**, the Cyber Threat Hunter examined Turla Neuron in an isolated Windows lab. Service installation, automatic startup, a local listener and a host-specific directory were observed. No incoming requests or successful external command-and-control traffic were recorded. Defender reported successful remediation and final verification showed the sample and service absent. **CAT 0: Training and Exercises.**
+**Summary:** On **July 22, 2026 at 9:23:02 PM HST (July 23, 2026 at 07:23:02 UTC)**, the Turla Neuron analysis report was committed, documenting the July 22 controlled Windows lab investigation. Service installation, automatic startup, a local listener and host-specific directory were observed. No successful external command-and-control was recorded. Defender reported successful remediation and final checks showed the sample and service absent. This is the documented report-completion timestamp, not the independently established time of the underlying lab activity. **CAT 0: Training and Exercises.**
 
 ## The 5 Ws
 
 - **Who:** Cyber Threat Hunter.
 - **What:** Investigate the DarkNeuron sample and verify detection and remediation.
-- **When:** July 22, 2026; times in the underlying screenshots, timezone not established.
+- **When:** Report completion documented **July 22, 2026 at 9:23:02 PM HST (July 23, 2026 at 07:23:02 UTC)**. The analysis date was July 22, 2026; screenshot timezone is not established. [Original completion record](https://github.com/jbanday808/ai-powered-threat-detection-platform/blob/003a92ef64234b19d934080169275ca4ebb406bb/case-studies/turla-neuron/reports/incident-report.md) · [Commit timestamp](https://github.com/jbanday808/ai-powered-threat-detection-platform/commit/003a92ef64234b19d934080169275ca4ebb406bb).
 - **Where:** One disposable, isolated Windows virtual machine.
 - **Why:** Distinguish actual observed behavior from static capabilities and validate cleanup.
 
@@ -20,6 +20,7 @@
 
 | **Check** | **Verified finding** | **Limitation** |
 |---|---|---|
+| Report completion | [Original report](https://github.com/jbanday808/ai-powered-threat-detection-platform/blob/003a92ef64234b19d934080169275ca4ebb406bb/case-studies/turla-neuron/reports/incident-report.md) documented the investigation findings or closure; [commit recorded](https://github.com/jbanday808/ai-powered-threat-detection-platform/commit/003a92ef64234b19d934080169275ca4ebb406bb) July 22, 2026 at 9:23:02 PM HST. | Git commit establishes when the result was documented, not an exact underlying response or remediation time. |
 | Lab activity | Service installation and automatic startup recorded in a controlled Windows VM. | Scoped training observations; no production compromise. |
 | Network evidence | A local listener was observed with zero arrived or rejected requests. | No successful external command-and-control session was recorded. |
 | Static review | Additional capabilities were identified in source analysis. | Capability alone does not establish execution. |
