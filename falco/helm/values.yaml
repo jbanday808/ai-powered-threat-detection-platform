@@ -1,15 +1,18 @@
-# Falco runtime detection values for EKS.
-# Install with scripts/install-falco.sh so custom rules are loaded from falco/rules/custom-rules.yaml.
+# Historical Falco monitoring settings for the EKS lab.
+# Review reference only; do not deploy during offline portfolio review.
 
+# Step 1: Define the monitoring workload that runs on cluster nodes.
 controller:
   kind: daemonset
 
+# Step 2: Configure collection of system events. Owner review is required for privileged monitoring.
 driver:
   enabled: true
   kind: modern_ebpf
   modernEbpf:
     leastPrivileged: false
 
+# Step 3: Include workload context so alerts can be traced to the relevant application.
 collectors:
   enabled: true
   containerEngine:
@@ -17,6 +20,7 @@ collectors:
   kubernetes:
     enabled: true
 
+# Step 4: Preserve the documented alert format and output settings.
 falco:
   priority: debug
   json_output: true
@@ -31,6 +35,7 @@ falco:
   http_output:
     enabled: true
 
+# Step 5: Configure alert forwarding and the optional review interface.
 falcosidekick:
   enabled: true
   replicaCount: 1
@@ -47,6 +52,7 @@ falcosidekick:
     service:
       type: ClusterIP
       port: 2802
+    # Historical ingress settings: public HTTP exposure requires a security review before use.
     ingress:
       enabled: true
       ingressClassName: "alb"
@@ -60,10 +66,12 @@ falcosidekick:
           paths:
             - path: /
               pathType: Prefix
+    # Supporting service settings for the dashboard.
     redis:
       enabled: true
       storageEnabled: false
 
+# Step 6: Define requested and maximum processing resources for the workload.
 resources:
   requests:
     cpu: 100m

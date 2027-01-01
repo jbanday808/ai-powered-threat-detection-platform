@@ -1,3 +1,7 @@
+# Historical workload definition for the authorized EKS lab.
+# Review-only reference; local triage does not require a Kubernetes deployment.
+
+# Step 1: Identify the type, name and location of the workload.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -5,11 +9,13 @@ metadata:
   namespace: detection-lab
   labels:
     app: ai-triage
+# Step 2: Define the intended number of application instances and matching labels.
 spec:
   replicas: 1
   selector:
     matchLabels:
       app: ai-triage
+  # Step 3: Describe the application container managed by Kubernetes.
   template:
     metadata:
       labels:
@@ -17,8 +23,10 @@ spec:
     spec:
       containers:
         - name: ai-triage
+          # The approved release workflow supplies the actual image reference.
           image: REPLACE_IMAGE
           imagePullPolicy: Always
+          # Step 4: Start the existing lab triage helper; this does not execute alert commands.
           command:
             - /bin/sh
             - -c

@@ -20,7 +20,7 @@ No AWS login, cloud deployment or model credentials are required for the first t
 ## 2. Review the project in a browser
 
 1. Open the [sample Falco alert](../ai-triage/sample-alerts/terminal-shell-t1059.json). This is lab data, not proof of an incident.
-2. Read the [current incident response summary](examples/terminal-shell-review.md) and [original generated report](examples/terminal-shell-generated-report.md). Compare the 5 Ws, workload, time, source priority and reported user with the alert.
+2. Read the [current incident response summary](examples/terminal-shell-review.md) and [original generated report](examples/terminal-shell-generated-output.md). Compare the 5 Ws, workload, time, source priority and reported user with the alert.
 3. Watch the [60-second demo](../img/aiagent/eks-reviewer-demo.gif).
 4. Open the [evaluation matrix](detection-evaluation-matrix.md) to see the expected and observed results for three scenarios.
 5. Use the [feedback template](../.github/ISSUE_TEMPLATE/portfolio-feedback.md) to record missing context, clarity issues, and suggested changes. Use only sanitized data.

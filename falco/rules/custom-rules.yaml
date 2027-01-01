@@ -1,3 +1,7 @@
+# Falco custom detection rules for authorized defensive review.
+# Alerts report observed behavior; source priority and ATT&CK tags are not confirmed incident findings.
+
+# Step 1: Define reusable detection categories and container context.
 - list: ai_shell_binaries
   items: [sh, bash, dash, ash, zsh, ksh, csh, fish]
 
@@ -7,6 +11,7 @@
 - macro: ai_shell_spawned
   condition: spawned_process and proc.name in (ai_shell_binaries)
 
+# Step 2: Flag reported shell activity for authorization review.
 - rule: AI Shell Spawned Inside Container
   desc: Detect an interactive or scripted shell spawned inside a container.
   condition: ai_container and ai_shell_spawned
@@ -19,6 +24,7 @@
   source: syscall
   tags: [container, shell, mitre_execution, T1059]
 
+# Step 3: Flag sensitive credential-related access for analyst review.
 - rule: AI Read Sensitive Shadow File
   desc: Detect reads of /etc/shadow from inside a container.
   condition: >
@@ -33,6 +39,7 @@
   source: syscall
   tags: [container, credential_access, mitre_credential_access, T1003]
 
+# Step 4: Flag reported configuration changes; compare with approved maintenance evidence.
 - rule: AI Write Under Etc In Container
   desc: Detect writes under /etc from inside a container.
   condition: >
@@ -47,6 +54,7 @@
   source: syscall
   tags: [container, persistence, defense_evasion, mitre_persistence, T1037]
 
+# Step 5: Flag interactive workload activity for independent identity and authorization verification.
 - rule: AI Suspicious Kubernetes Exec Activity
   desc: Detect shell activity that is commonly created by kubectl exec or similar Kubernetes exec workflows.
   condition: >

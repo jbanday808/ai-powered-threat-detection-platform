@@ -1,3 +1,7 @@
+# Historical EKS foundation: defines the lab network, permissions and Kubernetes resources.
+# Review only; cloud creation, public access and costs require separate authorization.
+
+# Step 1: Define cluster names and common labels.
 locals {
   cluster_name    = var.project_name
   node_group_name = "${var.project_name}-workers"
@@ -9,10 +13,12 @@ locals {
   }
 }
 
+# Step 2: Identify available AWS locations in the configured region.
 data "aws_availability_zones" "available" {
   state = "available"
 }
 
+# Step 3: Define the project's network.
 resource "aws_vpc" "this" {
   cidr_block           = var.vpc_cidr
   enable_dns_hostnames = true
@@ -23,6 +29,7 @@ resource "aws_vpc" "this" {
   }
 }
 
+# Step 4: Describe the connection between the network and the internet.
 resource "aws_internet_gateway" "this" {
   vpc_id = aws_vpc.this.id
 
@@ -31,6 +38,7 @@ resource "aws_internet_gateway" "this" {
   }
 }
 
+# Step 5: Define the public network sections.
 resource "aws_subnet" "public" {
   count = var.az_count
 
@@ -45,6 +53,7 @@ resource "aws_subnet" "public" {
   }
 }
 
+# Step 6: Define the private network sections for worker resources.
 resource "aws_subnet" "private" {
   count = var.az_count
 
@@ -58,6 +67,7 @@ resource "aws_subnet" "private" {
   }
 }
 
+# Step 7: Describe the routing for public network sections.
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.this.id
 
@@ -71,6 +81,7 @@ resource "aws_route_table" "public" {
   }
 }
 
+# Associate the public network sections with their route table.
 resource "aws_route_table_association" "public" {
   count = var.az_count
 
@@ -78,6 +89,7 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id
 }
 
+# Step 8: Define the address and gateway used for outgoing traffic from private sections.
 resource "aws_eip" "nat" {
   domain = "vpc"
 
@@ -99,6 +111,7 @@ resource "aws_nat_gateway" "this" {
   ]
 }
 
+# Step 9: Describe routing for private network sections.
 resource "aws_route_table" "private" {
   vpc_id = aws_vpc.this.id
 
@@ -112,6 +125,7 @@ resource "aws_route_table" "private" {
   }
 }
 
+# Associate the private network sections with their route table.
 resource "aws_route_table_association" "private" {
   count = var.az_count
 
@@ -119,6 +133,7 @@ resource "aws_route_table_association" "private" {
   route_table_id = aws_route_table.private.id
 }
 
+# Step 10: Define which AWS services may use the cluster and worker roles.
 data "aws_iam_policy_document" "eks_cluster_assume_role" {
   statement {
     actions = ["sts:AssumeRole"]
@@ -141,6 +156,7 @@ data "aws_iam_policy_document" "eks_node_assume_role" {
   }
 }
 
+# Step 11: Define the cluster role and its managed permissions.
 resource "aws_iam_role" "eks_cluster" {
   name               = "${local.cluster_name}-cluster-role"
   assume_role_policy = data.aws_iam_policy_document.eks_cluster_assume_role.json
@@ -151,6 +167,7 @@ resource "aws_iam_role_policy_attachment" "eks_cluster_policy" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
 }
 
+# Step 12: Define worker roles and the documented managed permissions.
 resource "aws_iam_role" "eks_node_group" {
   name               = "${local.cluster_name}-node-role"
   assume_role_policy = data.aws_iam_policy_document.eks_node_assume_role.json
@@ -171,6 +188,7 @@ resource "aws_iam_role_policy_attachment" "eks_container_registry_read_only" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
 }
 
+# Step 13: Define the cluster. Historical endpoint access settings require owner review before use.
 resource "aws_eks_cluster" "this" {
   name     = local.cluster_name
   role_arn = aws_iam_role.eks_cluster.arn
@@ -186,6 +204,7 @@ resource "aws_eks_cluster" "this" {
   ]
 }
 
+# Step 14: Define worker capacity, network placement and update settings.
 resource "aws_eks_node_group" "this" {
   cluster_name    = aws_eks_cluster.this.name
   node_group_name = local.node_group_name

@@ -1,7 +1,11 @@
-# Threat hunt dashboard visuals
+# Threat Hunting Dashboard Visuals
 
-Historical screenshots documenting the case-study security dashboard.
+These nine historical screenshots show a Remcos security-monitoring dashboard and associated investigation evidence.
 
-**Included:** 9 existing files in this folder. Original artifacts remain unchanged.
+1. Read the [Remcos incident report](../../../case-studies/remcos/reports/incident-report.md).
+2. Review the [dashboard overview](08-remcos-threat-hunting-dashboard.png) and supporting screenshots for recorded alerts and indicator checks.
+3. Note which results are verified and which require additional evidence.
 
-**Step-by-step review:** [Nested folder guide](../../../docs/subfolder-guide.md#visual-review) · [Project overview](../../../README.md).
+A dashboard shows security data for review. It does not establish that every displayed system is compromised or that the monitoring service is currently running.
+
+[Visual review guide](../../../docs/component-guide.md#visual-evidence) · [Project overview](../../../README.md)

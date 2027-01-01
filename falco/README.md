@@ -1,10 +1,12 @@
 # Runtime Detection
 
-Falco is a security monitoring tool that identifies unusual activity inside running containers.
+Falco watches activity inside running containers and reports behavior that may need investigation. A container is a packaged application; an alert is a clue, not proof of an incident.
 
-- [Helm settings](helm/values.yaml): Configuration for the documented cloud lab.
-- [Custom rules](rules/custom-rules.yaml): Conditions used to identify relevant runtime events.
+| File or folder | What it does |
+|---|---|
+| [Helm configuration](helm/README.md) | Describes how the monitoring service is configured in the historical lab. |
+| [Detection rules](rules/README.md) | Describes the conditions that generate alerts. |
 
-Review existing alerts and their context. An alert alone does not confirm a compromise.
+**How to review:** Read the rules, open the [historical alert evidence](../docs/evidence/README.md), and compare it with the [example IR summary](../docs/examples/terminal-shell-review.md). No running cluster or new detection test is required.
 
-**Detailed instructions:** [Component review guide](../docs/component-guide.md#falco) · [Project overview](../README.md)
+[Detailed runtime review](../docs/falco-runtime-detection.md) · [Project overview](../README.md)

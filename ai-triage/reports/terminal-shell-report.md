@@ -8,7 +8,7 @@
 
 **Category:** Container runtime security, WARNING source alert priority. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this portfolio lab. [CAT 9: Explained Anomaly (Event)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is an illustrative disposition only if further investigation establishes non-malicious activity and no other category applies.
 
-**Summary:** The historical draft records a container shell process in the example Kubernetes workload. The reported shell could represent expected troubleshooting or unauthorized access. This draft is for human review; unauthorized activity has not been confirmed.
+**Summary:** On a date not recorded in the original evidence, the historical draft recorded a container shell process in the example Kubernetes workload. The reported shell could represent expected troubleshooting or unauthorized access. This draft is for human review; unauthorized activity has not been confirmed. **CAT 0: Training and Exercises.**
 
 **What is an incident report?** A written record of a security investigation and its findings.
 

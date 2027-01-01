@@ -6,13 +6,13 @@
 
 **Category:** Credential theft and possible data exfiltration, High (P2) lab assessment. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this training case. [CAT 7: Malicious Logic (Incident)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is illustrative only if malicious software installation is verified in a non-training environment and no higher-priority category applies. A malware alert or laboratory finding alone does not establish a production incident.
 
-**Summary:** The February 3, 2026 training capture recorded suspicious DNS and FTP traffic, including two successful file uploads. Separate static analysis supported AgentTesla classification. The investigation is documented; no production incident or confirmed exposure of actual credentials is established. **CAT 0: Training and Exercises.**
+**Summary:** On **June 19, 2026 at 11:08:34 AM HST (June 19, 2026 at 21:08:34 UTC)**, the completed AgentTesla incident report was committed, documenting suspicious DNS and FTP traffic from the February 3, 2026 training capture, including two successful file uploads. Separate static analysis supported AgentTesla classification; actual credential exposure was not verified. No production incident was established. This is the documented report-completion timestamp, not the independently established time of the underlying lab activity. **CAT 0: Training and Exercises.**
 
 ## The 5 Ws
 
 - **Who:** Cyber Threat Hunter.
 - **What:** Investigate possible AgentTesla beaconing and outbound file transfer.
-- **When:** February 3, 2026, approximately 16:13–16:14 UTC in the historical capture; separate June 18, 2026 lab review evidence.
+- **When:** Report completion documented **June 19, 2026 at 11:08:34 AM HST (June 19, 2026 at 21:08:34 UTC)**. Historical traffic was recorded February 3, 2026 UTC; additional lab review on June 18. [Original completion record](https://github.com/jbanday808/ai-powered-threat-detection-platform/blob/8d295317e74085a6ed6325b756e4307d8332eec2/case-studies/agenttesla/reports/incident-report.md) · [Commit timestamp](https://github.com/jbanday808/ai-powered-threat-detection-platform/commit/8d295317e74085a6ed6325b756e4307d8332eec2).
 - **Where:** One suspected workstation in a historical training capture and an isolated analysis environment.
 - **Why:** Assess whether network activity indicated potential credential or contact exposure.
 
@@ -20,6 +20,7 @@
 
 | **Check** | **Verified finding** | **Limitation** |
 |---|---|---|
+| Report completion | [Original report](https://github.com/jbanday808/ai-powered-threat-detection-platform/blob/8d295317e74085a6ed6325b756e4307d8332eec2/case-studies/agenttesla/reports/incident-report.md) documented the investigation findings or closure; [commit recorded](https://github.com/jbanday808/ai-powered-threat-detection-platform/commit/8d295317e74085a6ed6325b756e4307d8332eec2) June 19, 2026 at 11:08:34 AM HST. | Git commit establishes when the result was documented, not an exact underlying response or remediation time. |
 | Historical network capture | February 3, 2026 suspicious DNS and HTTP traffic was recorded. | Historic lab traffic; no production compromise confirmed. |
 | FTP activity | Two file uploads received successful server responses. | File contents and actual credential exposure not established. |
 | Static sample | Separate AgentTesla sample matched static detection indicators. | Not proven to be the exact executable from the network capture. |

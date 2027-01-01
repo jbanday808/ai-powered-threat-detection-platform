@@ -1,11 +1,17 @@
+# Historical example values only. They are not an approved deployment plan.
+
+# Step 1: Example region.
 aws_region = "us-east-1"
 
+# Step 2: Project and environment labels.
 project_name = "ai-eks-threat-hunting-platform"
 environment  = "dev"
 
+# Step 3: Example network size and locations.
 vpc_cidr = "10.50.0.0/16"
 az_count = 2
 
+# Step 4: Example worker type and capacity. Actual cloud costs must be reviewed first.
 node_instance_types = ["t3.medium"]
 node_desired_size   = 2
 node_min_size       = 1

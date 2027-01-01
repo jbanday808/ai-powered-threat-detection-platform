@@ -1,7 +1,13 @@
-# CyberChef analysis visuals
+# CyberChef Analysis Visuals
 
-Historical visual records of the case-study analysis.
+These seven historical figures support the Remcos HTA training investigation.
 
-**Included:** 7 existing files in this folder. Original artifacts remain unchanged.
+| Evidence area | What it helps explain |
+|---|---|
+| Sample identification and inspection | The suspicious file and static analysis findings. |
+| Network reputation and monitoring | Observed connections and external context. |
+| Endpoint response | The reported security-tool action and verification results. |
 
-**Step-by-step review:** [Nested folder guide](../../../docs/subfolder-guide.md#visual-review) · [Project overview](../../../README.md).
+Read the [Remcos HTA incident report](../../../case-studies/remcos-hta-cyberchef/reports/incident-report.md) for the evidence, limitations and disposition. Review screenshots only; do not repeat recorded commands or sample execution.
+
+[Visual review guide](../../../docs/component-guide.md#visual-evidence) · [Project overview](../../../README.md)

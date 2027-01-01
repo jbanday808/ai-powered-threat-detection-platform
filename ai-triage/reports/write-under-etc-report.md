@@ -8,7 +8,7 @@
 
 **Category:** Container runtime security, WARNING source alert priority. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this portfolio lab. [CAT 9: Explained Anomaly (Event)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is an illustrative disposition only if further investigation establishes non-malicious activity and no other category applies.
 
-**Summary:** The historical draft records a configuration-directory write in the example Kubernetes workload. The activity could represent routine testing or an unexpected change. This draft is for human review; unauthorized activity has not been confirmed.
+**Summary:** On **June 17, 2026 at 06:22:11 UTC (June 16, 2026 at 8:22:11 PM HST)**, the historical configuration-directory write report was first committed. The related synthetic example records an alert on **June 17, 2026 at 15:14:41 UTC (5:14:41 AM HST)**. That later example is not verified provenance for the original draft. The activity could represent routine testing or an unexpected change; unauthorized activity has not been confirmed. **CAT 0: Training and Exercises.**
 
 **What is an incident report?** A written record of a security investigation and its findings.
 
@@ -18,7 +18,7 @@
 
 - **Who:** Cyber Threat Hunter; the initiating person or API identity was not established in the historical draft.
 - **What:** A reported write under `/etc` within a container; candidate MITRE ATT&CK technique T1037 (candidate only; a reported write does not establish persistence).
-- **When:** The original historical report does not record an event or report timestamp.
+- **When:** Report first committed June 17, 2026 at 06:22:11 UTC (June 16, 2026 at 8:22:11 PM HST); [original commit](https://github.com/jbanday808/ai-powered-threat-detection-platform/commit/e437b0bcb8a3535d47e0ef1cdff90fa4efc89df0). Related example alert: June 17, 2026 at 15:14:41 UTC (5:14:41 AM HST). The actual original event time is unverified.
 - **Where:** Lab namespace `production`, pod `checkout-api-6f7c9d9f9d-2k7mx`, container `checkout-api`.
 - **Why:** Determine whether the reported write was part of authorized maintenance or an unauthorized change.
 
@@ -33,8 +33,8 @@
 
 | Date/time or phase | Event |
 |---|---|
-| Alert time not established | Example alert recorded in the historical draft. |
-| Historical report preparation | Draft prepared for analyst review. |
+| June 17, 2026, 06:22:11 UTC / June 16, 8:22:11 PM HST | Historical draft first committed. |
+| June 17, 2026, 15:14:41 UTC / 5:14:41 AM HST | Related synthetic alert timestamp; not verified as the original draft's source. |
 | Pending review | Confirm the activity owner, authorization and supporting evidence. |
 
 ## Incident scoring and severity

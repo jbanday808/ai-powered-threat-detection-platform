@@ -1,9 +1,13 @@
-# Platform visuals
+# Platform Visuals
 
-Architecture, demo, validation screenshots and historical runtime evidence.
+These 15 visuals explain how the platform works and show results from the documented training lab.
 
-**Included:** 15 existing files in this folder. Original artifacts remain unchanged.
+| Start here | What it shows |
+|---|---|
+| [Architecture](eks-architecture-v3.svg) | The historical cloud lab, current offline triage and planned AI enrichment. |
+| [60-second demo](eks-reviewer-demo.gif) | How one sample alert becomes a draft report without AWS. |
+| [Historical validation gallery](../../docs/architecture.md#historical-lab-deployment-validation-evidence) | Earlier infrastructure, code checks and monitoring evidence. |
 
-**Start here:** [Current architecture](eks-architecture-v3.svg) · [60-second reviewer demo](eks-reviewer-demo.gif).
+Review the demo first, then the [incident response example](../../docs/examples/terminal-shell-review.md). These records illustrate training results, not current cloud availability or production detection accuracy.
 
-**Step-by-step review:** [Nested folder guide](../../docs/subfolder-guide.md#visual-review) · [Project overview](../../README.md).
+[Reviewer guide](../../docs/tester-guide.md) · [Project overview](../../README.md)

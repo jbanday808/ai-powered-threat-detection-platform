@@ -1,3 +1,6 @@
+# Software requirements for the backend module.
+
+# Step 1: Specify the supported Terraform and AWS provider versions.
 terraform {
   required_version = ">= 1.6.0"
 
@@ -9,6 +12,7 @@ terraform {
   }
 }
 
+# Step 2: Select the configured AWS region and apply consistent labels.
 provider "aws" {
   region = var.aws_region
 

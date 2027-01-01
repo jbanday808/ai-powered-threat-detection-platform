@@ -1,7 +1,16 @@
 # AI Triage Deployment
 
-The [deployment manifest](deployment.yaml) describes how the triage container is intended to run in the lab.
+The [deployment.yaml](deployment.yaml) file describes how Kubernetes is intended to run the triage application in the historical lab.
 
-Review the image reference, workload configuration and intended namespace. Do not apply the manifest during an offline review.
+| Setting | Simple explanation |
+|---|---|
+| Name and namespace | Identify and organize the workload. |
+| Replicas | Specify the intended number of application instances. |
+| Image | Refers to the packaged application; the placeholder is filled only by an approved workflow. |
+| Startup | Starts the Python triage helper inside the lab container. |
 
-**Detailed instructions:** [Component review guide](../../docs/component-guide.md#kubernetes-workload) · [Project overview](../../README.md)
+The triage tool organizes existing alerts; it does not monitor a cluster by itself or automatically contain threats.
+
+**Review only:** Read the configuration, then follow the [offline reviewer guide](../../docs/tester-guide.md). Do not deploy this manifest as part of a portfolio review.
+
+[Architecture](../../docs/architecture.md) · [Cloud incident response](../../docs/cloud-incident-response.md)

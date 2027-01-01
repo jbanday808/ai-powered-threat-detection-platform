@@ -20,7 +20,7 @@ Incident response is the process of investigating a security alert, deciding whe
 
 Every formatted summary includes the incident response summary, the 5 Ws (Who, What, When, Where, Why), key findings, timeline, severity, attack-disruption context, disposition, next action and links to evidence.
 
-- [Example container shell IR summary](examples/terminal-shell-review.md) and its [original generated output](examples/terminal-shell-generated-report.md).
+- [Example container shell IR summary](examples/terminal-shell-review.md) and its [original generated output](examples/terminal-shell-generated-output.md).
 - [Eight historical triage summaries](../ai-triage/reports/README.md).
 - [Six case-study incident reports](../case-studies/README.md).
 
