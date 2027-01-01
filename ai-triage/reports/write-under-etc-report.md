@@ -8,7 +8,7 @@
 
 **Category:** Container runtime security, WARNING source alert priority. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this portfolio lab. [CAT 9: Explained Anomaly (Event)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is an illustrative disposition only if further investigation establishes non-malicious activity and no other category applies.
 
-**Summary:** On **June 17, 2026 at 06:22:11 UTC (June 16, 2026 at 8:22:11 PM HST)**, the historical configuration-directory write report was first committed. The related synthetic example records an alert on **June 17, 2026 at 15:14:41 UTC (5:14:41 AM HST)**. That later example is not verified provenance for the original draft. The activity could represent routine testing or an unexpected change; unauthorized activity has not been confirmed.
+**Summary:** On **June 17, 2026 at 06:22:11 UTC (June 16, 2026 at 8:22:11 PM HST)**, the historical configuration-directory write report was first committed. The related synthetic example records an alert on **June 17, 2026 at 15:14:41 UTC (5:14:41 AM HST)**. That later example is not verified provenance for the original draft. The activity could represent routine testing or an unexpected change; unauthorized activity has not been confirmed. **CAT 0: Training and Exercises.**
 
 **What is an incident report?** A written record of a security investigation and its findings.
 

@@ -8,7 +8,7 @@
 
 **Category:** Container runtime security, WARNING source alert priority. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this portfolio lab. [CAT 9: Explained Anomaly (Event)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is an illustrative disposition only if further investigation establishes non-malicious activity and no other category applies.
 
-**Summary:** On **June 17, 2026 at 15:10:22 UTC (5:10:22 AM HST)**, the sample alert reported a shell process in the checkout application container. The local rule-based triage tool generated a draft for human review. Unauthorized activity has not been confirmed.
+**Summary:** On **June 17, 2026 at 15:10:22 UTC (5:10:22 AM HST)**, the sample alert reported a shell process in the checkout application container. The local rule-based triage tool generated a draft for human review. Unauthorized activity has not been confirmed. **CAT 0: Training and Exercises.**
 
 **What is an incident report?** A written record of a security investigation and its findings.
 
