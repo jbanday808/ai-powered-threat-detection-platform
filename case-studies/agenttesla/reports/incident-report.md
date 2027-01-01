@@ -6,7 +6,7 @@
 
 ## Incident Response Summary
 
-**Category:** Credential theft and possible data exfiltration, High (P2) lab assessment; training and exercises only.
+**Category:** Credential theft and possible data exfiltration, High (P2) lab assessment. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this training case. [CAT 7: Malicious Logic (Incident)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is illustrative only if malicious software installation is verified in a non-training environment and no higher-priority category applies. A malware alert or laboratory finding alone does not establish a production incident.
 
 **Summary:** The February 3, 2026 training capture recorded suspicious DNS and FTP traffic, including two successful file uploads. Separate static analysis supported AgentTesla classification. The investigation is documented; no production incident or confirmed exposure of actual credentials is established.
 
@@ -51,7 +51,7 @@ Attack disruption means limiting suspected harmful activity. Detection alone doe
 
 ## Disposition and next action
 
-**Disposition:** Training investigation complete; documented evidence supports suspicious network transfers and AgentTesla indicators. No live endpoint containment, password reset or recovery was verified.
+**Disposition:** Training investigation complete; documented evidence supports suspicious network transfers and AgentTesla indicators. No live endpoint containment, password reset or recovery was verified. CAT 0 is the training label; CAT 7 is not assigned as a production incident.
 
 **Next action:** Preserve sanitized evidence. If corresponding activity is found in an authorized environment, verify the affected accounts, corroborate endpoint evidence and escalate containment decisions.
 

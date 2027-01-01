@@ -6,7 +6,7 @@
 
 ## Incident Response Summary
 
-**Category:** Container security, WARNING source alert priority; training example, not a confirmed incident.
+**Category:** Container security, WARNING source alert priority. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this portfolio lab. [CAT 9: Explained Anomaly (Event)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is an illustrative disposition only if further investigation establishes non-malicious activity and no other category applies.
 
 **Summary:** The lab example reports a shell process inside a Kubernetes workload. This could be normal troubleshooting or unauthorized activity.
 
@@ -47,7 +47,7 @@ Limiting suspected harmful activity after it is identified. No automatic contain
 
 ## Disposition and next action
 
-**Disposition:** Inconclusive; pending human review. This training example is not proof of compromise.
+**Disposition:** Inconclusive; pending human review. CAT 9 is not assigned because the activity owner and authorization have not been independently verified. This training example is not proof of compromise.
 
 **Next action:** Preserve the alert, compare with authorized activity records and corroborate with independent telemetry. Obtain approval before any containment action.
 

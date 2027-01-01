@@ -11,7 +11,7 @@
 
 ## Incident Response Summary
 
-**Category:** [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51), used as a training label only. No production incident, incident severity or threat-actor attribution has been confirmed.
+**Category:** [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51), used as a training label only. [CAT 9: Explained Anomaly (Event)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is an illustrative disposition only if further investigation establishes non-malicious activity and no other category applies. No production incident, incident severity or threat-actor attribution has been confirmed.
 
 **Summary:** The Storm-3429 EKS hunt is a planned follow-on to the [December 24, 2026 Microsoft cloud investigation](https://github.com/jbanday808/apt-threat-hunting-public/blob/main/incident-response/storm-3429/incident-report.md). Its purpose is to assess whether unexpected Kubernetes container shell activity may indicate unauthorized access using the platform's local rule-based triage and, where available, approved existing telemetry. The earlier Microsoft hunt found no matches for 26 published IP indicators across 17,023 Microsoft Graph records; missing sign-in IP data made that assessment inconclusive. Those findings belong to the earlier Microsoft hunt, not the EKS environment. The EKS follow-on hunt has not yet been conducted.
 
@@ -39,7 +39,7 @@
 
 See the [step-by-step hunt procedure](#1-understand-the-threat-and-objective) below. No cloud deployment, containment or remediation has been performed for this planned hunt.
 
-**Disposition:** **NOT STARTED** — procedure prepared. The supplied shell example alone supports an **INCONCLUSIVE** assessment; the actual hunt outcome must be recorded after review. Confirmed local ATT&CK techniques: none.
+**Disposition:** **NOT STARTED** — procedure prepared. The supplied shell example alone supports an **INCONCLUSIVE** assessment; the actual hunt outcome must be recorded after review. CAT 9 is not assigned because the EKS hunt has not yet been conducted. Confirmed local ATT&CK techniques: none.
 
 **Next action:** Complete the offline review, preserve original evidence, document gaps and record the actual findings. Correlate authorized existing telemetry if available; escalate confirmed unauthorized activity through approved incident response procedures.
 

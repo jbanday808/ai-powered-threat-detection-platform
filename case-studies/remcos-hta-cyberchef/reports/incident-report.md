@@ -6,7 +6,7 @@
 
 ## Incident Response Summary
 
-**Category:** Remote-access malware investigation; lab severity not assigned in the source report; training and exercises only.
+**Category:** Remote-access malware investigation; lab severity not assigned in the source report. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this training case. [CAT 7: Malicious Logic (Incident)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is illustrative only if malicious software installation is verified in a non-training environment and no higher-priority category applies. A malware alert or laboratory finding alone does not establish a production incident.
 
 **Summary:** A concealed HTA-based threat was investigated in an isolated Windows lab. Monitoring recorded an attempted external HTTP connection and Microsoft Defender reported remediation. Final checks found no active RemcosRAT or Caspol process and no observed persistence.
 
@@ -51,7 +51,7 @@ Attack disruption means limiting suspected harmful activity. Detection alone doe
 
 ## Disposition and next action
 
-**Disposition:** Training investigation completed; reported remediation and final checks support no observed continuing activity. They do not prove exhaustive eradication.
+**Disposition:** Training investigation completed; reported remediation and final checks support no observed continuing activity. They do not prove exhaustive eradication. CAT 0 is the training label; CAT 7 is not assigned as a production incident.
 
 **Next action:** Preserve the record and reconcile remediation evidence. Use authorized endpoint and network monitoring for any future matching activity.
 

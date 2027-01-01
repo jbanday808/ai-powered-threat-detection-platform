@@ -6,7 +6,7 @@
 
 ## Incident Response Summary
 
-**Category:** Malware investigation, High lab severity; training and exercises only.
+**Category:** Malware investigation, High lab severity. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this training case. [CAT 7: Malicious Logic (Incident)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is illustrative only if malicious software installation is verified in a non-training environment and no higher-priority category applies. A malware alert or laboratory finding alone does not establish a production incident.
 
 **Summary:** An isolated Windows analysis lab reviewed an obfuscated JavaScript sample associated with GootLoader. Windows Script Host activity, system library loading, registry queries and file activity were observed. No child processes, network destinations or persistence were observed during the controlled run.
 
@@ -51,7 +51,7 @@ Attack disruption means limiting suspected harmful activity. Detection alone doe
 
 ## Disposition and next action
 
-**Disposition:** Closed: controlled analysis and documentation completed. No production compromise or verified endpoint remediation is claimed.
+**Disposition:** Closed: controlled analysis and documentation completed. No production compromise or verified endpoint remediation is claimed. CAT 0 is the training label; CAT 7 is not assigned as a production incident.
 
 **Next action:** Retain the evidence and use the documented detections for authorized review. Corroborate any real-world match with endpoint telemetry.
 
