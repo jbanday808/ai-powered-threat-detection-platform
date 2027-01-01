@@ -1,19 +1,21 @@
 # Software Supply Chain Security
 
-Software supply chain security focuses on knowing what is in the codebase, what dependencies are included, and whether the final container image is safe enough to deploy.
+Supply chain security means checking the code, dependencies and container image before releasing software.
 
-## SBOM
+| Check | Simple explanation |
+|---|---|
+| CodeQL | Looks for insecure patterns in source code. |
+| Trivy filesystem scan | Checks files and dependencies for configured vulnerabilities. |
+| SBOM | A Software Bill of Materials lists the software components in CycloneDX format. |
+| Trivy image scan | Checks the exact container image built by the pipeline. |
+| Release gate | Publishing a scanned image to AWS is a separate manual step. |
 
-The pipeline generates a CycloneDX SBOM as `sbom.json`. An SBOM helps teams identify software components and respond faster when a new vulnerability affects a package or base image.
+## Review steps
 
-## Dependency scanning
+1. Open the [GitHub workflow files](../.github/workflows/) and identify the security and build checks.
+2. Review the Actions results for your chosen commit. Record the scan settings, outcome and any skipped jobs.
+3. Check the available SBOM and scan evidence; if an artifact is unavailable, record the limitation.
 
-Trivy scans the repository filesystem for high and critical vulnerabilities. This catches dependency and configuration risk before the project builds a container image.
+A passing scan means the configured checks passed, not that the software is free of all vulnerabilities. High/critical scans use an ignore-unfixed setting; review scope and exceptions before drawing conclusions.
 
-## Image scanning
-
-The Docker image is scanned before it is pushed to Amazon ECR. If Trivy finds high or critical vulnerabilities, the push is blocked.
-
-## Deployment trust
-
-The deployment process improves trust by validating source code, generating an SBOM, scanning the container image, and only deploying an image that passed the configured checks.
+[DevSecOps pipeline](devsecops-security-automation.md) · [Complete local reviewer guide](portfolio-guide.md)

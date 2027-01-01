@@ -3,9 +3,9 @@
 **Validation date:** December 31, 2026 (Hawaii time)  
 **Scope:** Offline, rule-based alert-to-report processing in a completed EKS portfolio lab. No live AWS resources or security actions were used for this evaluation.
 
-## Objective
+## What these results mean
 
-Check whether the triage report preserves available evidence, marks missing context honestly, and leaves the incident disposition to a human reviewer. This evaluates a deterministic reporting workflow; it does not measure detector precision, recall, exploit detection, AI-model accuracy, compromise, or production response time.
+The three scenario checks passed on December 31, 2026. They check whether a report preserves evidence, marks missing information, and leaves decisions to a human reviewer. This evaluates a deterministic reporting workflow; it does not measure detector precision, recall, exploit detection, AI-model accuracy, compromise, or production response time.
 
 ## Scenario results
 
@@ -17,9 +17,9 @@ Check whether the triage report preserves available evidence, marks missing cont
 
 The expected-maintenance label is known from the synthetic scenario description, not inferred by the script. The triage helper intentionally does not classify an alert as safe or malicious based on sparse context. In all three cases, the report records that the script has not contained, restarted or deployed any workload.
 
-## Reproduce the checks locally
+## Step-by-step local checks
 
-Run this from the repository root using Python 3.12:
+**Step 1:** Open your local checkout and verify Python 3.12 as shown in the [reviewer guide](tester-guide.md). Then run the evaluation tests from the repository root:
 
 ```bash
 python3 -m unittest discover -s tests -p 'test_evaluation_matrix.py' -v
@@ -27,13 +27,13 @@ python3 -m unittest discover -s tests -p 'test_evaluation_matrix.py' -v
 
 Observed result: **3 tests passed** (E01, E02, E03).
 
-Five additional offline reviewer workflow checks also passed:
+**Step 2:** Run the additional five reviewer workflow checks:
 
 ```bash
 python3 -m unittest discover -s tests -p 'test_reviewer_workflow.py' -v
 ```
 
-To review output from any of the three sample records without creating files, run:
+**Step 3:** Review output from the three sample records without writing reports:
 
 ```bash
 python3 ai-triage/triage.py --no-report evaluation/fixtures/expected-maintenance.json ai-triage/sample-alerts/terminal-shell-t1059.json evaluation/fixtures/incomplete-context.json

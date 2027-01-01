@@ -32,12 +32,12 @@
    ```bash
    python3 ai-triage/triage.py --report-dir reviewer-output
    ```
-5. Compare each generated report with its original JSON. A derived report is not independent corroboration. Preserve literal source evidence and note missing values. See [reviewer guide](tester-guide.md) and [incident response](cloud-incident-response.md).
+5. Compare each generated report with its original JSON and the [formatted 5 Ws incident response summary](examples/terminal-shell-review.md). A derived report is not independent corroboration. Preserve literal source evidence and note missing values. See [reviewer guide](tester-guide.md) and [incident response](cloud-incident-response.md).
 
 ## Case studies
 
 1. Choose one investigation from the [case-study index](../case-studies/README.md).
-2. Read its summary and scope, incident report, available evidence descriptions and ATT&CK mapping.
+2. Read its [5 Ws incident response summary](../case-studies/README.md), scope, linked supporting evidence and ATT&CK mapping.
 3. Check whether the conclusion is supported by documented evidence. Note lab limitations and whether source data or screenshots are historical.
 4. Record any questions as reviewer feedback. Do not retrieve malware, run samples or repeat attack procedures. [Portfolio case-study review](portfolio-guide.md#8-review-portfolio-case-studies).
 

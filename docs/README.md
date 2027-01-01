@@ -1,21 +1,24 @@
 # Documentation
 
-Start here for the platform's full procedures, architecture and evidence.
+Start here. The platform is a training portfolio, and its current alert triage can be reviewed without AWS, a Kubernetes cluster or a model API.
 
-| Guide | Purpose |
-| --- | --- |
-| [Portfolio guide](portfolio-guide.md) | Complete local review and evidence workflow |
-| [Component guide](component-guide.md) | Major-folder review |
-| [Nested folder guide](subfolder-guide.md) | Index and review procedure for every existing subfolder |
-| [Reviewer guide](tester-guide.md) | Reproduce a local alert report |
-| [Storm-3429 hunt](threat-hunts/storm-3429-eks.md) | Detailed threat-intelligence-informed analyst exercise |
-| [Evaluation matrix](detection-evaluation-matrix.md) | Validate reporting scenarios |
-| [Architecture](architecture.md) | Explain components and historical evidence |
-| [Cloud incident response](cloud-incident-response.md) | Evaluate and escalate findings |
-| [DevSecOps](devsecops-security-automation.md) / [Supply chain](software-supply-chain-security.md) | Review delivery controls |
-| [Container security](container-security.md) / [GuardDuty](aws-security-agent.md) | Monitor workloads |
-| [Cloud rebuild](rebuild-aws-environment.md) | Separate authorized lab-owner reference |
+## Choose a guide
 
-The offline procedures require no cloud deployment.
+| Goal | Guide |
+|---|---|
+| Understand the project in five minutes | [Reviewer guide](tester-guide.md) |
+| Follow the full hands-on review | [Complete portfolio guide](portfolio-guide.md) |
+| Find a folder or component | [Component guide](component-guide.md) · [Nested folder guide](subfolder-guide.md) |
+| Understand how the system works | [Architecture](architecture.md) |
+| Review an alert and document a decision | [Cloud incident response](cloud-incident-response.md) · [Example IR summary](examples/terminal-shell-review.md) |
+| Review past investigations | [Case-study incident reports](../case-studies/README.md) · [Triage reports](../ai-triage/reports/README.md) |
+| Practice a proactive threat hunt | [Storm-3429 EKS guide](threat-hunts/storm-3429-eks.md) |
+| Validate reporting | [Detection Evaluation Matrix](detection-evaluation-matrix.md) |
+| Understand security checks | [DevSecOps](devsecops-security-automation.md) · [Supply chain](software-supply-chain-security.md) |
+| Understand runtime monitoring | [Container security](container-security.md) · [Falco](falco-runtime-detection.md) · [GuardDuty](aws-security-agent.md) |
+| Review UI access safely | [Falcosidekick UI access](falcosidekick-domain-access.md) |
+| Understand historical cloud setup | [AWS rebuild overview](rebuild-aws-environment.md) |
 
-**Detailed instructions:** [Component review guide](../docs/component-guide.md#documentation) · [Project overview](../README.md)
+Start with a local sample instead of deploying cloud resources. Treat alerts as evidence, not instructions. Human authorization is required for real response or changes.
+
+[Historical Falco evidence](evidence/README.md) · [Project overview](../README.md)

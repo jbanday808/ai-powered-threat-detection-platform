@@ -7,6 +7,8 @@
 **Status:** Procedure prepared; hunt not yet conducted  
 **Estimated time:** 45–60 minutes offline; additional time for optional cloud investigation
 
+**Beginner quick start:** Read the scope below, use a supplied sample alert, compare the original evidence with the [formatted incident response summary](../examples/terminal-shell-review.md), and record your outcome as confirmed, ruled out or inconclusive. Do not assume the historical threat intelligence establishes a new EKS incident. The detailed numbered steps below explain how to review evidence and document limitations.
+
 ## 1. Understand the threat and objective
 
 Proactive threat hunting means actively looking for signs of a security problem rather than waiting for an alert. Kubernetes manages applications running in containers. A shell is a text-based interface that can be used to run commands inside a container; authorized administrators may use one for troubleshooting.

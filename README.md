@@ -15,7 +15,7 @@ The current local triage engine uses rule-based Python. AI model enrichment is p
 ## Try It in Five Minutes (No AWS Required)
 
 1. Read the [sample security alert](ai-triage/sample-alerts/terminal-shell-t1059.json).
-2. Compare it with the [example incident report](docs/examples/terminal-shell-review.md).
+2. Compare it with the [example incident response summary](docs/examples/terminal-shell-review.md) and its [original generated report](docs/examples/terminal-shell-generated-report.md).
 3. Watch the demo or reproduce the report using the [reviewer guide](docs/tester-guide.md).
 
 No AWS account, cloud deployment, credentials or AI model API is needed.
@@ -31,7 +31,8 @@ No AWS account, cloud deployment, credentials or AI model API is needed.
 | [GitHub Actions workflows](.github/workflows/) | 5 |
 | [Automated tests in v0.1.0](tests/) | 11 |
 | [Sample alerts](ai-triage/sample-alerts/) | 3 |
-| [Historical report examples](ai-triage/reports/) | 8 |
+| [Historical alert IR summaries](ai-triage/reports/) | 8 |
+| [Case-study IR summaries](case-studies/README.md) | 6 |
 | [Malware investigation case studies](#case-studies) | 6 |
 
 These figures describe lab artifacts, not confirmed production incidents or detection accuracy.
@@ -130,6 +131,7 @@ Historical lab evidence documents EKS deployment, GitHub automation, GuardDuty a
 | --- | --- |
 | [Complete portfolio guide](docs/portfolio-guide.md) | A guided review from setup through investigation and feedback |
 | [Five-minute reviewer guide](docs/tester-guide.md) | Local alert-to-report reproduction |
+| [Incident response summaries](docs/cloud-incident-response.md) | The 5 Ws, evidence, timeline and next action |
 | [Storm-3429 EKS threat hunt](docs/threat-hunts/storm-3429-eks.md) | Detailed evidence collection, analysis and reporting |
 | [Detection evaluation matrix](docs/detection-evaluation-matrix.md) | Test scenarios and reproduction |
 | [Architecture](docs/architecture.md) | Diagrams, tools and historical validation |

@@ -2,7 +2,7 @@
 
 [Return to repository overview](../README.md) · [Component guide](component-guide.md) · [Portfolio guide](portfolio-guide.md)
 
-This index covers all 93 existing repository directories. The individual folder READMEs explain what belongs there and link back here. Existing case studies, evidence, configurations and source artifacts remain authoritative. Do not execute recorded commands or malware, initiate external scans, or change cloud infrastructure during a portfolio review.
+This index covers all 95 current repository directories (including historical report and owner-reference folders). The individual folder READMEs explain what belongs there and link back here. Existing case studies, evidence, configurations and source artifacts remain authoritative. Do not execute recorded commands or malware, initiate external scans, or change cloud infrastructure during a portfolio review.
 
 ## Choose your review path
 
@@ -90,7 +90,8 @@ Each folder has a short landing page or an existing detailed README. The special
 | Folder | Purpose | Review steps |
 | --- | --- | --- |
 | [`ai-triage`](../ai-triage/README.md) | Rule-based Python alert-to-report workflow. | [Procedure](#triage-and-evidence) |
-| [`ai-triage/reports`](../ai-triage/reports/README.md) | Previously generated draft incident reports. They illustrate reporting, not confirmed incidents. | [Procedure](#triage-and-evidence) |
+| [`ai-triage/reports`](../ai-triage/reports/README.md) | Eight formatted incident response summaries, not confirmed incidents. | [Procedure](#triage-and-evidence) |
+| [`ai-triage/reports/historical`](../ai-triage/reports/historical/README.md) | Original draft reports preserved as evidence. | [Procedure](#triage-and-evidence) |
 | [`ai-triage/sample-alerts`](../ai-triage/sample-alerts/README.md) | Three Falco-style lab records that can be read as JSON and reviewed offline. | [Procedure](#triage-and-evidence) |
 
 ### case-studies
@@ -168,7 +169,8 @@ Each folder has a short landing page or an existing detailed README. The special
 | --- | --- | --- |
 | [`docs`](../docs/README.md) | Current procedures and references for reviewers, analysts and authorized lab owners. | [Procedure](#documentation-review) |
 | [`docs/evidence`](../docs/evidence/README.md) | Recorded security-monitoring artifacts from the documented lab, not evidence of current cluster health. | [Procedure](#triage-and-evidence) |
-| [`docs/examples`](../docs/examples/README.md) | Browser-readable current report examples paired with supplied alerts. | [Procedure](#triage-and-evidence) |
+| [`docs/examples`](../docs/examples/README.md) | Browser-readable IR summary and original generated report paired with a supplied alert. | [Procedure](#triage-and-evidence) |
+| [`docs/reference`](reference/README.md) | Historical cloud owner notes; not required for reviewer tasks. | [Procedure](#documentation-review) |
 | [`docs/threat-hunts`](../docs/threat-hunts/README.md) | Intelligence-informed, scoped investigation procedures and analyst decision criteria. | [Procedure](#documentation-review) |
 
 ### evaluation
