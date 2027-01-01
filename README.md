@@ -142,14 +142,22 @@ Historical lab evidence documents EKS deployment, GitHub automation, GuardDuty a
 
 ## Repository Structure
 
-| Folder | Contents |
+| Folder | Purpose |
 | --- | --- |
-| [ai-triage](ai-triage/) | Triage, alerts and reports |
-| [evaluation](evaluation/) / [tests](tests/) | Evaluation scenarios and tests |
-| [docs](docs/) | Guides and documentation |
-| [case-studies](case-studies/) | Investigation write-ups |
-| [falco](falco/) / [k8s](k8s/) / [terraform](terraform/) | Cloud lab configuration |
-| [.github/workflows](.github/workflows/) | Automated workflows |
+| [.github](.github/README.md) | Automated checks and feedback |
+| [ai-triage](ai-triage/README.md) | Alert summaries and reports |
+| [case-studies](case-studies/README.md) | Investigation write-ups |
+| [docs](docs/README.md) | Complete procedures and guides |
+| [evaluation](evaluation/README.md) | Controlled evidence scenarios |
+| [falco](falco/README.md) | Runtime detection settings |
+| [img](img/README.md) | Diagrams and historical evidence |
+| [k8s](k8s/README.md) | Kubernetes workload configuration |
+| [scripts](scripts/README.md) | Historical lab automation references |
+| [src](src/README.md) | Architecture background and lessons |
+| [terraform](terraform/README.md) | Cloud infrastructure configuration |
+| [tests](tests/README.md) | Automated validation |
+
+[Detailed folder-by-folder review guide](docs/component-guide.md).
 
 ## References
 
