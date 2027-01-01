@@ -8,7 +8,7 @@
 
 **Category:** Container runtime security, WARNING source alert priority. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this training review. [CAT 9: Explained Anomaly (Event)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is illustrative only if further investigation establishes non-malicious activity and no other category applies.
 
-**Summary:** Event time: 2026\-06\-17 15:10:22 UTC \(2026\-06\-17 05:10:22 HST\). WARNING alert from rule 'AI Shell Spawned Inside Container' in pod 'checkout\-api\-6f7c9d9f9d\-2k7mx' within namespace 'production'\. See Command Observed for the recorded text\. Candidate MITRE ATT&amp;CK technique\(s\) from alert tags: T1059\. Unauthorized activity has not been confirmed\.
+**Summary:** Event time (top-level time): 2026\-06\-17 15:10:22 UTC \(2026\-06\-17 05:10:22 HST\). WARNING alert from rule 'AI Shell Spawned Inside Container' in pod 'checkout\-api\-6f7c9d9f9d\-2k7mx' within namespace 'production'\. See Command Observed for the recorded text\. Candidate MITRE ATT&amp;CK technique\(s\) from alert tags: T1059\. Unauthorized activity has not been confirmed\.
 
 **What is an incident report?** A written record of a security investigation and its findings.
 
@@ -18,7 +18,9 @@
 
 - **Who:** Cyber Threat Hunter; reported process user: root. Initiating identity is not verified.
 - **What:** AI Shell Spawned Inside Container; source-provided candidate technique(s): T1059.
-- **When:** 2026\-06\-17 15:10:22 UTC \(2026\-06\-17 05:10:22 HST\).
+- **When:** 2026\-06\-17 15:10:22 UTC \(2026\-06\-17 05:10:22 HST\) (top-level time).
+  - output\_fields\.evt\.time \(epoch nanoseconds\): 2026\-06\-17 17:50:22 UTC \(2026\-06\-17 07:50:22 HST\)\.
+  - Conflicting event timestamps: top\-level time and output\_fields\.evt\.time disagree; validate the timeline before relying on either\.
 - **Where:** Namespace production; pod checkout\-api\-6f7c9d9f9d\-2k7mx; container checkout\-api.
 - **Why:** Determine whether reported activity was authorized or requires investigation.
 
@@ -28,7 +30,7 @@
 |---|---|---|
 | Source alert | AI Shell Spawned Inside Container; WARNING source priority | Alert alone does not confirm an incident. |
 | Workload | production / checkout\-api\-6f7c9d9f9d\-2k7mx | Workload ownership and activity authorization require verification. |
-| Time | 2026\-06\-17 15:10:22 UTC \(2026\-06\-17 05:10:22 HST\) | Source time is not an independently corroborated incident timeline. |
+| Time | 2026\-06\-17 15:10:22 UTC \(2026\-06\-17 05:10:22 HST\) (top-level time) | Source time is not an independently corroborated incident timeline; review time evidence above. |
 | Candidate mapping | T1059 | Tags describe candidate techniques; adversary behavior is unconfirmed. |
 | Provenance | Source file SHA-256 recorded below | A fingerprint verifies file identity, not authenticity or impact. |
 | Response | Local draft prepared | No containment, restart, or deployment has been performed. |
@@ -60,6 +62,8 @@ checkout\-api\-6f7c9d9f9d\-2k7mx
 sh
 ```
 
+**Command display:** No control escapes inserted in the displayed command prefix; any backslash\-u text is literal\.
+
 ## Evidence Context
 
 - Source SHA-256: `3e98123e1a51b17270d6dd765bfd2e1adf07fb344acfb0a61ea4e7ea7f2113a9`
@@ -83,7 +87,7 @@ WARNING alert priority: shell or exec activity may be expected troubleshooting o
 ## Evidence Gaps and Disposition
 
 - Disposition: Pending analyst review; this record alone does not establish compromise.
-- Missing review fields: None of the listed fields; authorization still unverified.
+- Missing review fields: time (conflicting source timestamps)
 - Confirm the activity owner and whether a change or maintenance window explains it.
 - Correlate independent telemetry and document unavailable evidence; do not infer missing facts.
 - No containment, restart, or deployment has been performed by this script.

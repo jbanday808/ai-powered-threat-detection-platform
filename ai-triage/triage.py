@@ -7,7 +7,9 @@ import hashlib
 import html
 import json
 import math
+import os
 import re
+import stat
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -18,6 +20,34 @@ ROOT = Path(__file__).resolve().parent
 DEFAULT_ALERT_DIR = ROOT / "sample-alerts"
 EVALUATION_DIR = ROOT.parent / "evaluation" / "fixtures"
 REPORT_DIR = ROOT / "reports"
+# Explicit allowlist of bundled, unchanged records; accept LF and CRLF checkout bytes.
+# A new or replaced record requires the reviewer's deliberate --lab declaration.
+BUNDLED_TRAINING_FILES = {
+    (DEFAULT_ALERT_DIR / "terminal-shell-t1059.json").resolve(): {
+        "3e98123e1a51b17270d6dd765bfd2e1adf07fb344acfb0a61ea4e7ea7f2113a9",
+        "95f5fdc7093b8ba8dbe393c94346fbf2170c5a457103b4c21462b7b418dbad66",
+    },
+    (DEFAULT_ALERT_DIR / "suspicious-exec.json").resolve(): {
+        "63a0c7893bed452524292efd7fec2c44ad70863286864e0ab26a60bbea18f139",
+        "9e4e3198e57bf351498a7e0986d5e3d28395f4337d093877c6077f99de11485d",
+    },
+    (DEFAULT_ALERT_DIR / "write-under-etc-t1037.json").resolve(): {
+        "891901e34998901ad9b716dc4e9453346d4694774282418b1af54f5513a9eb6b",
+        "795fe04f7c61bf41e291f835df711200c528093a0ab30178affe58bbd259b513",
+    },
+    (EVALUATION_DIR / "expected-maintenance.json").resolve(): {
+        "45e0d6c93656ac5ad890a86914211918ae1dcf43a65821fc092e234555378067",
+        "c6a6e04b694d08249f3e10e7e446735d326220620c00765f2e8ca12df6f7e461",
+    },
+    (EVALUATION_DIR / "incomplete-context.json").resolve(): {
+        "5be49f378f22bcd3704df5e7d7145e53a0a2909d5f9b3a1cb4efc83e90defbde",
+        "08a0a2d8c19aae0a857c7f16ff4150cb8c3cb5396f5ff92c01e37fab6a447609",
+    },
+    (EVALUATION_DIR / "credential-alert-context.json").resolve(): {
+        "9c5bbb07b71b31a151d44584591fa4b8d765a660773ed2d559d14c168863c5a2",
+        "1d524d0bfdba65b1835ca8378c31d0a430ec4ad2436bf3c91cf8c9d96ccbd0df",
+    },
+}
 MAX_ALERT_BYTES = 4 * 1024 * 1024
 MAX_DISPLAY = 512
 MAX_TECHNIQUES = 32
@@ -26,9 +56,15 @@ CAT_GUIDE = "https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pd
 TECHNIQUE_TAG = re.compile(r"T\d{4}(?:\.\d{3})?\Z", re.ASCII)
 MARKDOWN_PUNCTUATION = re.compile(r"([\\`*_{}\[\]()#!|~+.\-])")
 RULE_SHELL = re.compile(r"\b(?:shell|exec)\b", re.IGNORECASE)
-RULE_CONFIG = re.compile(r"\b(?:write|configuration)\b|/etc\b", re.IGNORECASE)
+RULE_CONFIG = re.compile(r"\bconfig(?:uration)?\b|/etc(?:/|\b)|\b(?:under|below|within|in)\s+etc\b", re.IGNORECASE)
 RULE_CREDENTIAL = re.compile(r"\b(?:shadow|credential|password)\b", re.IGNORECASE)
 BACKTICKS = re.compile(r"`+")
+ISO_EVENT_TIME = re.compile(
+    r"\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}:\d{2}(?:[.,](\d{1,9}))?(?:Z|[+-]\d{2}:?\d{2})\Z",
+    re.ASCII,
+)
+EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+NANOSECONDS = 1_000_000_000
 TECHNIQUE_DETAILS = {
     "T1059": {
         "name": "Command and Scripting Interpreter",
@@ -98,7 +134,15 @@ def _finite_float(value: str) -> float:
 
 
 def _read_alert(path: Path) -> tuple[dict[str, Any], str]:
-    with path.open("rb") as source:
+    # Reject non-regular paths before opening. Nonblocking open and a descriptor
+    # check also guard against a changed file type between stat and open on POSIX.
+    if not stat.S_ISREG(path.stat().st_mode):
+        raise ValueError("Alert input must be a regular file.")
+    flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
+    descriptor = os.open(path, flags)
+    with os.fdopen(descriptor, "rb") as source:
+        if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+            raise ValueError("Alert input must be a regular file.")
         raw = source.read(MAX_ALERT_BYTES + 1)
     if len(raw) > MAX_ALERT_BYTES:
         raise ValueError("Alert exceeds the 4 MiB local-review limit.")
@@ -136,7 +180,7 @@ def display_value(value: Any, default: str = "Not provided", *, preserve_outer: 
     if raw is None:
         return default
     raw = raw if preserve_outer else raw.strip()
-    if not raw.strip():
+    if not raw:
         return default
     # Avoid walking or normalizing the remainder of large inputs for display.
     clipped = raw[:MAX_DISPLAY]
@@ -144,6 +188,19 @@ def display_value(value: Any, default: str = "Not provided", *, preserve_outer: 
         char if char.isprintable() else f"\\u{ord(char):04x}" for char in clipped
     )
     return printable + (" [truncated]" if len(raw) > MAX_DISPLAY else "")
+
+
+def command_display_note(value: Any) -> str:
+    """Make escaped controls distinguishable from genuine backslash-u text."""
+    raw = _scalar(value)
+    if raw is None or not raw:
+        return "No command text supplied."
+    positions = [f"{index}: U+{ord(char):04X}"
+                 for index, char in enumerate(raw[:MAX_DISPLAY]) if not char.isprintable()]
+    if not positions:
+        return "No control escapes inserted in the displayed command prefix; any backslash-u text is literal."
+    return ("Control escapes inserted at zero-based source character offsets: " + ", ".join(positions)
+            + ". Other backslash-u text is literal; preserve the original JSON for exact evidence.")
 
 
 def markdown_text(value: str) -> str:
@@ -222,29 +279,82 @@ def alert_context(alert: dict[str, Any]) -> dict[str, str]:
     }
 
 
-def readable_event_time(raw: str | None) -> str:
-    """Show UTC and Hawaii time only for an explicit, timezone-aware source timestamp."""
+def _format_event_time(seconds: int, fraction: str) -> str:
+    utc = EPOCH + timedelta(seconds=seconds)
+    hst = utc.astimezone(HST)
+    suffix = "." + fraction if fraction else ""
+    return f"{utc:%Y-%m-%d %H:%M:%S}{suffix} UTC ({hst:%Y-%m-%d %H:%M:%S}{suffix} HST)"
+
+
+def _parse_iso_time(raw: str | None) -> tuple[str, int | None]:
+    """Preserve source precision through nanoseconds, avoiding float conversion."""
     if raw is None:
-        return "Not provided"
+        return "Not provided", None
+    if len(raw) > 64:
+        return "Not established (source timestamp requires validation)", None
     try:
         stamp = datetime.fromisoformat(raw)
         if stamp.tzinfo is None or stamp.utcoffset() is None:
-            return "Not established (source timestamp lacks timezone)"
-        utc = stamp.astimezone(timezone.utc)
-        hst = stamp.astimezone(HST)
-        return f"{utc:%Y-%m-%d %H:%M:%S} UTC ({hst:%Y-%m-%d %H:%M:%S} HST)"
+            return "Not established (source timestamp lacks timezone)", None
+        match = ISO_EVENT_TIME.fullmatch(raw)
+        if match is None:
+            raise ValueError("Unrecognized timestamp format or precision")
+        frac = match.group(1) or ""
+        delta = stamp.astimezone(timezone.utc).replace(microsecond=0) - EPOCH
+        seconds = delta.days * 86400 + delta.seconds
+        ns = seconds * NANOSECONDS + int(frac.ljust(9, "0"))
+        return _format_event_time(seconds, frac), ns
     except (ValueError, OverflowError):
-        return "Not established (source timestamp requires validation)"
+        return "Not established (source timestamp requires validation)", None
+
+
+def readable_event_time(raw: str | None) -> str:
+    """Show UTC and Hawaii time for an explicit, timezone-aware source timestamp."""
+    return _parse_iso_time(raw)[0]
+
+
+def event_time_evidence(alert: dict[str, Any]) -> tuple[str, list[str]]:
+    """Compare top-level time and Falco epoch-nanosecond event time without guessing."""
+    primary, primary_ns = _parse_iso_time(_scalar(alert.get("time")))
+    fields = alert.get("output_fields", {})
+    notes: list[str] = []
+    if "evt.time" not in fields:
+        return primary, notes
+    raw = fields["evt.time"]
+    value = _scalar(raw)
+    # Accept an integer nanosecond timestamp; do not reinterpret seconds, floats,
+    # or ambiguous time-of-day strings as an epoch value.
+    if value is None or not re.fullmatch(r"[0-9]{16,19}", value, re.ASCII):
+        notes.append("output_fields.evt.time is present but not a recognized integer epoch-nanosecond timestamp; validate the source.")
+        return primary, notes
+    try:
+        ns = int(value)
+        seconds, fraction = divmod(ns, NANOSECONDS)
+        alternate = _format_event_time(seconds, f"{fraction:09d}" if fraction else "")
+    except (ValueError, OverflowError):
+        notes.append("output_fields.evt.time could not be normalized; validate the source.")
+        return primary, notes
+    notes.append(f"output_fields.evt.time (epoch nanoseconds): {alternate}.")
+    if primary_ns is None:
+        notes.append("Top-level time is unverified; the alternate timestamp is recorded separately, not substituted.")
+    elif primary_ns != ns:
+        notes.append("Conflicting event timestamps: top-level time and output_fields.evt.time disagree; validate the timeline before relying on either.")
+    else:
+        notes.append("Top-level time and output_fields.evt.time represent the same instant; independent corroboration is still required.")
+    return primary, notes
 
 
 def build_summary(alert: dict[str, Any], technique: str, context: dict[str, str] | None = None,
                   techniques: tuple[str, ...] = ()) -> str:
     """Describe the source, with literal command evidence kept in its separate field."""
     ctx = alert_context(alert) if context is None else context
+    tags = techniques[:MAX_TECHNIQUES] or extract_techniques(alert)[:MAX_TECHNIQUES]
+    mapping = (f"Candidate MITRE ATT&CK technique(s) from alert tags: {', '.join(tags)}. "
+               if tags else "No well-formed candidate MITRE ATT&CK technique was supplied. ")
     return (
         f"{ctx['severity']} alert from rule '{ctx['rule']}' in pod '{ctx['pod']}' "
         f"within namespace '{ctx['namespace']}'. See Command Observed for the recorded text. "
-        f"Candidate MITRE ATT&CK technique(s) from alert tags: {', '.join(techniques) or technique}. "
+        + mapping +
         "Unauthorized activity has not been confirmed."
     )
 
@@ -297,37 +407,44 @@ def analyze_alert(path: Path, *, lab: bool = False) -> dict[str, Any]:
     focus, notes = review_focus(alert, techniques)
     if len(techniques) > MAX_TECHNIQUES:
         notes.append(f"{len(techniques) - MAX_TECHNIQUES} additional candidate tags omitted from display; review the original JSON.")
-    time_label = readable_event_time(_scalar(alert.get("time")))
+    time_label, time_notes = event_time_evidence(alert)
     missing = [field for field in REVIEW_FIELDS if context[field] == "Not provided"]
     if time_label.startswith("Not established") and "time" not in missing:
         missing.append("time (unverified)")
+    if any(note.startswith("Conflicting event timestamps:") for note in time_notes):
+        missing.append("time (conflicting source timestamps)")
     # Only known bundled examples or an explicit reviewer declaration are classified as training.
-    training = lab or path.resolve().parent in (DEFAULT_ALERT_DIR, EVALUATION_DIR)
+    training = lab or sha256 in BUNDLED_TRAINING_FILES.get(path.resolve(), ())
     return {
         "path": path, "alert": alert, "context": context, "technique": primary,
-        "techniques": techniques[:MAX_TECHNIQUES], "technique_details": technique_details(primary),
+        "techniques": techniques, "technique_details": technique_details(primary),
         "summary": build_summary(alert, primary, context, techniques[:MAX_TECHNIQUES]),
         "risk": risk_assessment(alert, primary, focus),
         "actions": recommended_actions(alert, primary, focus),
         "focus": focus, "mapping_notes": notes, "missing": missing,
-        "sha256": sha256, "event_time": time_label, "training": training,
+        "sha256": sha256, "event_time": time_label, "time_notes": time_notes, "training": training,
+        "command_display_note": command_display_note(alert.get("output_fields", {}).get("proc.cmdline")),
     }
 
 
 # Step 7: Present concise terminal output; keep hostile/long input bounded as data.
 def triage_output(analysis: dict[str, Any]) -> str:
     ctx = analysis["context"]
-    tags = analysis["techniques"] or ("Unknown",)
+    tags = analysis["techniques"][:MAX_TECHNIQUES]
     lines = [
         f"## Alert Triage: {display_value(analysis['path'].name)}", "",
         f"- Rule: {ctx['rule']}", f"- Severity: {ctx['severity']} (source priority)",
-        "- MITRE ATT&CK: " + ", ".join(f"{tag} - {technique_details(tag)['name']}" for tag in tags),
-        f"- Alert ID: {ctx['alert_id']}", f"- Event time: {analysis['event_time']}",
+        "- MITRE ATT&CK: " + (", ".join(f"{tag} - {technique_details(tag)['name']}" for tag in tags)
+                              or "Unknown (no well-formed source tags)"),
+        *(f"- Mapping note: {note}" for note in analysis["mapping_notes"]),
+        f"- Alert ID: {ctx['alert_id']}", f"- Event time (top-level time): {analysis['event_time']}",
+        *(f"- Time evidence: {note}" for note in analysis["time_notes"]),
         f"- Workload: {ctx['namespace']} / {ctx['pod']}",
         f"- Container: {ctx['container']}",
         f"- Image: {ctx['image_repository']} (tag: {ctx['image_tag']})",
         f"- User / parent process: {ctx['user']} / {ctx['parent']}",
         f"- Command observed (text only): {ctx['command']}",
+        f"- Command display: {analysis['command_display_note']}",
         f"- Source SHA-256: {analysis['sha256']}",
         "- Missing review fields: " + (", ".join(analysis["missing"]) or "None of the listed fields"),
         "- Disposition: Pending human review; alert alone does not prove compromise.", "",
@@ -348,19 +465,21 @@ def report_markdown(analysis: dict[str, Any]) -> str:
         category += "Incident category not assigned; analyst verification required. "
     category += (f"[CAT 9: Explained Anomaly (Event)]({CAT_GUIDE}#page=53) is illustrative only if further "
                  "investigation establishes non-malicious activity and no other category applies.")
-    tags = analysis["techniques"] or ("Unknown",)
+    tags = analysis["techniques"][:MAX_TECHNIQUES]
+    tag_text = ", ".join(tags) or "None supplied"
     lines = [
         "# Incident Report", "", "**Analyst:** Cyber Threat Hunter | Draft for human review", "",
         "## Incident Response Summary", "",
         f"**Category:** {category}", "",
-        f"**Summary:** Event time: {esc(analysis['event_time'])}. {esc(analysis['summary'])}", "",
+        f"**Summary:** Event time (top-level time): {esc(analysis['event_time'])}. {esc(analysis['summary'])}", "",
         "**What is an incident report?** A written record of a security investigation and its findings.", "",
         "**How to read the results:** The source alert and generated report describe the same evidence. "
         "Neither proves compromise without additional validation.", "",
         "## The 5 Ws", "",
         f"- **Who:** Cyber Threat Hunter; reported process user: {esc(ctx['user'])}. Initiating identity is not verified.",
-        f"- **What:** {esc(ctx['rule'])}; source-provided candidate technique(s): {', '.join(tags)}.",
-        f"- **When:** {esc(analysis['event_time'])}.",
+        f"- **What:** {esc(ctx['rule'])}; source-provided candidate technique(s): {tag_text}.",
+        f"- **When:** {esc(analysis['event_time'])} (top-level time).",
+        *(f"  - {esc(note)}" for note in analysis["time_notes"]),
         f"- **Where:** Namespace {esc(ctx['namespace'])}; pod {esc(ctx['pod'])}; container {esc(ctx['container'])}.",
         "- **Why:** Determine whether reported activity was authorized or requires investigation.", "",
         "## Evidence and limitations", "",
@@ -368,8 +487,8 @@ def report_markdown(analysis: dict[str, Any]) -> str:
         "|---|---|---|",
         f"| Source alert | {esc(ctx['rule'])}; {esc(ctx['severity'])} source priority | Alert alone does not confirm an incident. |",
         f"| Workload | {esc(ctx['namespace'])} / {esc(ctx['pod'])} | Workload ownership and activity authorization require verification. |",
-        f"| Time | {esc(analysis['event_time'])} | Source time is not an independently corroborated incident timeline. |",
-        f"| Candidate mapping | {', '.join(tags)} | Tags describe candidate techniques; adversary behavior is unconfirmed. |",
+        f"| Time | {esc(analysis['event_time'])} (top-level time) | Source time is not an independently corroborated incident timeline; review time evidence above. |",
+        f"| Candidate mapping | {tag_text} | Tags describe candidate techniques; adversary behavior is unconfirmed. |",
         "| Provenance | Source file SHA-256 recorded below | A fingerprint verifies file identity, not authenticity or impact. |",
         "| Response | Local draft prepared | No containment, restart, or deployment has been performed. |", "",
         "## Severity", "", esc(ctx["severity"]) + " (source alert priority; not a confirmed incident severity)", "",
@@ -380,6 +499,7 @@ def report_markdown(analysis: dict[str, Any]) -> str:
         "## Namespace", "", esc(ctx["namespace"]), "",
         "## Pod", "", esc(ctx["pod"]), "",
         "## Command Observed", "", markdown_evidence(ctx["command"]), "",
+        f"**Command display:** {esc(analysis['command_display_note'])}", "",
         "## Evidence Context", "",
         f"- Source SHA-256: `{analysis['sha256']}`",
         f"- Alert ID: {esc(ctx['alert_id'])}",

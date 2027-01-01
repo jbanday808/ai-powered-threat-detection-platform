@@ -52,7 +52,7 @@ See the [five-minute reviewer guide](tester-guide.md) for the feedback workflow.
 
 ## Additional triage regression coverage (unreleased)
 
-The refined triage changes add 14 local checks for literal evidence formatting, long-rule handling, source-tag review, explicit timezones, file fingerprints, training classifications, malformed/oversized records, independent batch processing and IR summary structure. An additional [synthetic credential-context record](../evaluation/fixtures/credential-alert-context.json) checks that T1003 remains a candidate and that the report does not infer successful credential theft. These are checks of the reporting workflow, not measurements of sensor detection accuracy. The three v0.1.0 evaluation results above remain unchanged.
+The refined triage changes add 26 local checks for literal evidence formatting, long-rule handling, complete source-tag retention, mapping warnings, explicit timezones and timestamp disagreements, file fingerprints, training-label provenance, non-regular/malformed/oversized inputs, independent batch processing and IR summary structure. An additional [synthetic credential-context record](../evaluation/fixtures/credential-alert-context.json) checks that T1003 remains a candidate and that the report does not infer successful credential theft. These are checks of the reporting workflow, not measurements of sensor detection accuracy. The three v0.1.0 evaluation results above remain unchanged.
 
 To run the additional checks from the repository root:
 

@@ -40,7 +40,7 @@ To try the remaining included alert files without writing reports:
 python3 ai-triage/triage.py --no-report
 ```
 
-The helper labels missing evidence, preserves printable spacing in recorded commands, rejects ambiguous JSON and records a SHA-256 fingerprint. It uses source-provided candidate tags; review suggestions are not confirmed detections. Retain the source JSON as original evidence. For an authorized training record copied outside the bundled fixtures, explicitly use `--lab`; otherwise no incident category is assigned automatically.
+The helper labels missing evidence, preserves printable spacing and distinguishes escaped controls in recorded commands, rejects ambiguous JSON and records a SHA-256 fingerprint. It retains source-provided candidate tags and displays mapping notes and conflicting timestamps for analyst review; suggestions are not confirmed detections. Retain the source JSON as original evidence. Only unchanged, allowlisted bundled examples receive an automatic training label. Use the explicit `--lab` flag for other authorized training records; otherwise no incident category is assigned automatically.
 
 ## 4. Evaluate the result
 
