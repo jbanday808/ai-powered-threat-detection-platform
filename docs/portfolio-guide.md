@@ -27,36 +27,77 @@ No AWS login, cloud deployment or model credentials are required for the first t
 
 ## 3. Reproduce the local workflow
 
-In a fresh folder, run the following Bash commands. If using Windows, use an equivalent terminal and replace `python3` with `py -3` if needed.
+Use a fresh folder and run **one command at a time** in Kali Linux or another Bash terminal. Read the result before proceeding. On Windows, replace `python3` with `py -3` if needed.
+
+### Step 3.1 — Download the stable release
 
 ```bash
 git clone --branch v0.1.0 --single-branch https://github.com/jbanday808/ai-powered-threat-detection-platform.git
+```
+
+Creates a local copy of the published release. If the destination already exists, choose a fresh folder or verify the existing checkout first.
+
+### Step 3.2 — Enter the project folder
+
+```bash
 cd ai-powered-threat-detection-platform
+```
+
+Moves into the repository so the following paths resolve correctly.
+
+### Step 3.3 — Verify the release version
+
+```bash
 git describe --tags --exact-match
+```
+
+**Expected:** `v0.1.0`. Stop and verify the checkout if a different version appears.
+
+### Step 3.4 — Verify Python
+
+```bash
 python3 --version
+```
+
+**Expected:** Python is installed. Python 3.12 is the documented test environment.
+
+### Step 3.5 — Analyze the sample alert
+
+```bash
 python3 ai-triage/triage.py --no-report ai-triage/sample-alerts/terminal-shell-t1059.json
 ```
 
-**Expected:** Tag v0.1.0, a readable alert summary, candidate MITRE ATT&CK mapping and pending human review. The observed command is evidence only; never execute it.
+**Expected:** A readable summary, candidate MITRE ATT&CK mapping and pending human review. The command recorded in the alert is evidence only; never execute it.
 
-Write a new report in a separate local folder:
+### Step 3.6 — Generate a separate incident report
 
 ```bash
 python3 ai-triage/triage.py --report-dir reviewer-output ai-triage/sample-alerts/terminal-shell-t1059.json
 ```
 
-Open the timestamped Markdown output, compare each field with the original JSON, and note evidence gaps. The output is derived from that JSON, not independent corroboration. See [Five-minute reviewer guide](tester-guide.md) for review and feedback criteria.
+**Expected:** A new timestamped Markdown report inside `reviewer-output/`.
+
+Open that report and compare each field with the original JSON. Note evidence gaps. The report comes from the same JSON and is not independent corroboration. See the [five-minute reviewer guide](tester-guide.md).
 
 ## 4. Evaluate reporting quality
 
-Run the published release's evaluation and reviewer checks:
+Run the release's evaluation and reviewer tests separately.
+
+### Step 4.1 — Run the detection evaluation checks
 
 ```bash
 python3 -m unittest discover -s tests -p 'test_evaluation_matrix.py' -v
+```
+
+**Expected:** Three evaluation checks pass.
+
+### Step 4.2 — Run the reviewer workflow checks
+
+```bash
 python3 -m unittest discover -s tests -p 'test_reviewer_workflow.py' -v
 ```
 
-Expected: three evaluation tests and five reviewer tests pass. For the full 11-test suite, use pytest in an approved Python environment, as described in [CONTRIBUTING.md](../CONTRIBUTING.md).
+**Expected:** Five reviewer checks pass. For the full 11-test suite, use pytest in an approved Python environment, as described in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 Review the three cases in the [evaluation matrix](detection-evaluation-matrix.md):
 
