@@ -1,5 +1,7 @@
 # Terraform Backend
 
+> **Review boundary:** Run independent verification steps separately. Cloud changes or deletion require an explicit owner-approved plan and cost review; do not bypass manual approval. Existing historical cleanup and runtime-validation sequences are retained as references, not reviewer instructions.
+
 This directory bootstraps the Terraform remote state backend for the `ai-eks-threat-hunting-platform` project.
 
 It creates:
@@ -40,11 +42,33 @@ S3 bucket names are globally unique. If the default bucket name is already taken
 
 Initialize and review the backend resources:
 
+**Command 1 — Enter the indicated folder.**
+
 ```bash
 cd terraform/backend
+```
+
+**Command 2 — Initialize Terraform.**
+
+```bash
 terraform init
+```
+
+**Command 3 — Review or format Terraform configuration.**
+
+```bash
 terraform fmt
+```
+
+**Command 4 — Validate Terraform configuration.**
+
+```bash
 terraform validate
+```
+
+**Command 5 — Review the proposed infrastructure changes.**
+
+```bash
 terraform plan
 ```
 
@@ -81,9 +105,15 @@ Use a module-specific `key` for each future Terraform root module, such as `eks/
 
 Review what Terraform will delete before removing resources:
 
+**Command 1 — Enter the indicated folder.**
+
 ```bash
 cd terraform/backend
+```
 
+**Command 2 — Review the proposed infrastructure changes.**
+
+```bash
 terraform plan -destroy
 ```
 

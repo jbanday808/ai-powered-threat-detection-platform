@@ -45,13 +45,45 @@ Only review authorized records. Do not run commands contained in alerts, deploy 
 
 Run the following in a Kali Linux or comparable Bash terminal. Use a new workspace for each run so evidence from separate investigations does not mix. If it already exists, choose a different directory name.
 
+**Command 1 — Create the local workspace.**
+
 ```bash
 mkdir -p ~/Threat-Hunts/STORM-3429-EKS-001/{evidence/raw,evidence/triage,reports,screenshots}
+```
+
+**Command 2 — Enter the indicated folder.**
+
+```bash
 cd ~/Threat-Hunts/STORM-3429-EKS-001
+```
+
+**Command 3 — Clone the selected release.**
+
+```bash
 git clone --branch v0.1.0 --single-branch https://github.com/jbanday808/ai-powered-threat-detection-platform.git platform
+```
+
+**Command 4 — Enter the indicated folder.**
+
+```bash
 cd platform
+```
+
+**Command 5 — Verify Python.**
+
+```bash
 python3 --version
+```
+
+**Command 6 — Verify the release tag.**
+
+```bash
 git describe --tags --exact-match
+```
+
+**Command 7 — Record the commit.**
+
+```bash
 git rev-parse HEAD
 ```
 
@@ -63,10 +95,27 @@ Screenshot: `01_lab_setup.png`.
 
 ## 4. Preserve and verify original evidence
 
+**Command 1 — Preserve the source file.**
+
 ```bash
 cp ai-triage/sample-alerts/terminal-shell-t1059.json ../evidence/raw/
+```
+
+**Command 2 — Preserve the source file.**
+
+```bash
 cp evaluation/fixtures/expected-maintenance.json ../evidence/raw/
+```
+
+**Command 3 — Preserve the source file.**
+
+```bash
 cp evaluation/fixtures/incomplete-context.json ../evidence/raw/
+```
+
+**Command 4 — Create and verify the evidence checksum manifest.**
+
+```bash
 (cd ../evidence/raw && sha256sum *.json > ../SHA256SUMS.txt && sha256sum -c ../SHA256SUMS.txt)
 ```
 
@@ -104,8 +153,15 @@ Screenshot: `03_raw_falco_alert.png`.
 
 ## 6. Run platform-assisted triage
 
+**Command 1 — Make pipeline errors visible.**
+
 ```bash
 set -o pipefail
+```
+
+**Command 2 — Review the alert without writing a report.**
+
+```bash
 python3 ai-triage/triage.py --no-report ../evidence/raw/terminal-shell-t1059.json | tee ../evidence/triage/terminal-shell.txt
 ```
 
@@ -119,8 +175,15 @@ Screenshot: `04_triage_output.png`.
 
 ## 7. Compare maintenance and incomplete evidence
 
+**Command 1 — Review the alert without writing a report.**
+
 ```bash
 python3 ai-triage/triage.py --no-report ../evidence/raw/expected-maintenance.json | tee ../evidence/triage/expected-maintenance.txt
+```
+
+**Command 2 — Review the alert without writing a report.**
+
+```bash
 python3 ai-triage/triage.py --no-report ../evidence/raw/incomplete-context.json | tee ../evidence/triage/incomplete-context.txt
 ```
 
@@ -136,8 +199,15 @@ Screenshots: `05_maintenance_review.png`, `06_incomplete_context.png`.
 
 ## 8. Validate the platform's reporting behavior
 
+**Command 1 — Run the specified local test suite.**
+
 ```bash
 python3 -m unittest discover -s tests -p 'test_evaluation_matrix.py' -v
+```
+
+**Command 2 — Run the specified local test suite.**
+
+```bash
 python3 -m unittest discover -s tests -p 'test_reviewer_workflow.py' -v
 ```
 
@@ -149,9 +219,21 @@ Screenshot: `07_evaluation_tests.png`.
 
 ## 9. Generate and review draft incident reports
 
+**Command 1 — Generate local triage output.**
+
 ```bash
 python3 ai-triage/triage.py --report-dir ../reports ../evidence/raw/terminal-shell-t1059.json
+```
+
+**Command 2 — Generate local triage output.**
+
+```bash
 python3 ai-triage/triage.py --report-dir ../reports ../evidence/raw/expected-maintenance.json ../evidence/raw/incomplete-context.json
+```
+
+**Command 3 — List the relevant files.**
+
+```bash
 ls -lh ../reports
 ```
 

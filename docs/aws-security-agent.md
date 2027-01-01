@@ -12,12 +12,18 @@ Falco is useful for transparent detection engineering, custom rules, and hands-o
 
 ## Validate the agent
 
+**Command 1 — Review the existing AWS add-on.**
+
 ```bash
 aws eks describe-addon \
   --cluster-name "$EKS_CLUSTER_NAME" \
   --addon-name aws-guardduty-agent \
   --region "$AWS_REGION"
+```
 
+**Command 2 — Inspect existing Kubernetes resources.**
+
+```bash
 kubectl get pods -A | grep -i guardduty
 ```
 

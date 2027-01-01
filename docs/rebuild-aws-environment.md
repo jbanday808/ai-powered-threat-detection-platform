@@ -4,8 +4,15 @@ This guide rebuilds the project safely after AWS resources have been deleted. In
 
 ## 1. Verify AWS CLI access
 
+**Command 1 — Verify the AWS identity.**
+
 ```bash
 aws sts get-caller-identity
+```
+
+**Command 2 — Verify the AWS Region.**
+
+```bash
 aws configure get region
 ```
 
@@ -13,10 +20,27 @@ Confirm the AWS identity and region before creating resources.
 
 ## 2. Recreate Terraform backend
 
+**Command 1 — Enter the indicated folder.**
+
 ```bash
 cd terraform/backend
+```
+
+**Command 2 — Initialize Terraform.**
+
+```bash
 terraform init
+```
+
+**Command 3 — Review the proposed infrastructure changes.**
+
+```bash
 terraform plan
+```
+
+**Command 4 — Apply the reviewed plan only with explicit owner approval.**
+
+```bash
 terraform apply
 ```
 
@@ -36,12 +60,39 @@ aws ecr create-repository \
 
 Create a local `terraform.tfvars` from `terraform/eks/terraform.tfvars.example`, then run:
 
+**Command 1 — Enter the indicated folder.**
+
 ```bash
 cd terraform/eks
+```
+
+**Command 2 — Initialize Terraform.**
+
+```bash
 terraform init
+```
+
+**Command 3 — Review or format Terraform configuration.**
+
+```bash
 terraform fmt
+```
+
+**Command 4 — Validate Terraform configuration.**
+
+```bash
 terraform validate
+```
+
+**Command 5 — Review the proposed infrastructure changes.**
+
+```bash
 terraform plan
+```
+
+**Command 6 — Apply the reviewed plan only with explicit owner approval.**
+
+```bash
 terraform apply
 ```
 
@@ -49,24 +100,46 @@ Terraform apply is intentionally local and manual. It is not run from GitHub Act
 
 ## 5. Configure kubectl
 
+**Command 1 — Configure access to the approved lab cluster.**
+
 ```bash
 aws eks update-kubeconfig \
   --region "$AWS_REGION" \
   --name "$EKS_CLUSTER_NAME"
+```
 
+**Command 2 — Inspect existing Kubernetes resources.**
+
+```bash
 kubectl get nodes
 ```
 
 ## 6. Install Falco
 
+**Command 1 — Register the documented chart repository.**
+
 ```bash
 helm repo add falcosecurity https://falcosecurity.github.io/charts
+```
+
+**Command 2 — Refresh chart information.**
+
+```bash
 helm repo update
+```
+
+**Command 3 — Install or update only in the approved lab.**
+
+```bash
 helm upgrade --install falco falcosecurity/falco \
   --namespace falco \
   --create-namespace \
   -f falco/helm/values.yaml
+```
 
+**Command 4 — Inspect existing Kubernetes resources.**
+
+```bash
 kubectl get pods -n falco
 ```
 
@@ -74,8 +147,15 @@ Falco remains the open-source runtime detection layer.
 
 ## 7. Enable AWS GuardDuty
 
+**Command 1 — Enable GuardDuty only after approved cost and change review.**
+
 ```bash
 aws guardduty create-detector --enable --region "$AWS_REGION"
+```
+
+**Command 2 — List existing GuardDuty detectors.**
+
+```bash
 aws guardduty list-detectors --region "$AWS_REGION"
 ```
 
@@ -104,12 +184,18 @@ aws eks create-addon \
 
 Validate the agent:
 
+**Command 1 — Review the existing AWS add-on.**
+
 ```bash
 aws eks describe-addon \
   --cluster-name "$EKS_CLUSTER_NAME" \
   --addon-name aws-guardduty-agent \
   --region "$AWS_REGION"
+```
 
+**Command 2 — Inspect existing Kubernetes resources.**
+
+```bash
 kubectl get pods -A | grep -i guardduty
 ```
 
@@ -164,24 +250,77 @@ AWS_ROLE_ARN
 
 ## 13. Validate Python locally
 
+**Command 1 — Check Python syntax.**
+
 ```bash
 python3 -m py_compile ai-triage/triage.py
+```
+
+**Command 2 — Generate local triage output.**
+
+```bash
 python3 ai-triage/triage.py
+```
+
+**Command 3 — Install the approved test dependency.**
+
+```bash
 python3 -m pip install --upgrade pytest
+```
+
+**Command 4 — Run automated tests.**
+
+```bash
 pytest tests -v
 ```
 
 ## 14. Validate Terraform locally
 
+**Command 1 — Enter the indicated folder.**
+
 ```bash
 cd terraform/backend
-terraform fmt -check
-terraform init -backend=false
-terraform validate
+```
 
-cd ../eks
+**Command 2 — Review or format Terraform configuration.**
+
+```bash
 terraform fmt -check
+```
+
+**Command 3 — Initialize Terraform.**
+
+```bash
 terraform init -backend=false
+```
+
+**Command 4 — Validate Terraform configuration.**
+
+```bash
+terraform validate
+```
+
+**Command 5 — Enter the indicated folder.**
+
+```bash
+cd ../eks
+```
+
+**Command 6 — Review or format Terraform configuration.**
+
+```bash
+terraform fmt -check
+```
+
+**Command 7 — Initialize Terraform.**
+
+```bash
+terraform init -backend=false
+```
+
+**Command 8 — Validate Terraform configuration.**
+
+```bash
 terraform validate
 ```
 
@@ -211,10 +350,27 @@ trivy image --severity HIGH,CRITICAL --exit-code 1 --ignore-unfixed "$ECR_REPOSI
 
 ## 19. Push to GitHub
 
+**Command 1 — Review repository changes.**
+
 ```bash
 git status
+```
+
+**Command 2 — Stage reviewed changes.**
+
+```bash
 git add .github/workflows Dockerfile k8s/ai-triage docs README.md
+```
+
+**Command 3 — Commit the reviewed changes.**
+
+```bash
 git commit -m "Add EKS DevSecOps security pipeline"
+```
+
+**Command 4 — Push only approved changes.**
+
+```bash
 git push origin main
 ```
 
@@ -232,9 +388,21 @@ Deploy to EKS
 
 ## 21. Validate runtime detection
 
+**Command 1 — Inspect existing Kubernetes resources.**
+
 ```bash
 kubectl get pods -n detection-lab
+```
+
+**Command 2 — Inspect existing Kubernetes resources.**
+
+```bash
 kubectl get pods -n falco
+```
+
+**Command 3 — Inspect existing Kubernetes resources.**
+
+```bash
 kubectl get pods -A | grep -i guardduty
 ```
 
@@ -248,8 +416,15 @@ python3 ai-triage/triage.py
 
 ## 23. Review incident reports
 
+**Command 1 — List the relevant files.**
+
 ```bash
 ls ai-triage/reports
+```
+
+**Command 2 — Review the report contents.**
+
+```bash
 sed -n '1,160p' ai-triage/reports/terminal-shell-report.md
 ```
 

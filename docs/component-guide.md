@@ -21,7 +21,17 @@
    python3 ai-triage/triage.py --no-report ai-triage/sample-alerts/terminal-shell-t1059.json
    ```
 
-4. To review all three existing alerts, use `python3 ai-triage/triage.py --no-report`. To save drafts separately, use `python3 ai-triage/triage.py --report-dir reviewer-output`.
+4. Review all three existing alerts without writing reports:
+
+   ```bash
+   python3 ai-triage/triage.py --no-report
+   ```
+
+   To save drafts separately:
+
+   ```bash
+   python3 ai-triage/triage.py --report-dir reviewer-output
+   ```
 5. Compare each generated report with its original JSON. A derived report is not independent corroboration. Preserve literal source evidence and note missing values. See [reviewer guide](tester-guide.md) and [incident response](cloud-incident-response.md).
 
 ## Case studies
@@ -41,7 +51,11 @@
 ## Evaluation
 
 1. Inspect the [two synthetic fixtures](../evaluation/fixtures/) and the [suspicious shell sample](../ai-triage/sample-alerts/terminal-shell-t1059.json). These are separate scenarios.
-2. From the repository root, run `python3 -m unittest discover -s tests -p 'test_evaluation_matrix.py' -v`.
+2. From the repository root, run the evaluation checks:
+
+   ```bash
+   python3 -m unittest discover -s tests -p 'test_evaluation_matrix.py' -v
+   ```
 3. Compare actual outcomes with the [evaluation matrix](detection-evaluation-matrix.md). Expected on v0.1.0: three checks pass.
 4. Record results and distinguish reporting validation from detection precision or real-world effectiveness.
 
@@ -88,8 +102,15 @@
 
 1. Run local commands from the published checkout's repository root using Python 3.12:
 
+   **Command 1 — Run the specified local test suite.**
+
    ```bash
    python3 -m unittest discover -s tests -p 'test_reviewer_workflow.py' -v
+   ```
+
+   **Command 2 — Run the specified local test suite.**
+
+   ```bash
    python3 -m unittest discover -s tests -p 'test_evaluation_matrix.py' -v
    ```
 

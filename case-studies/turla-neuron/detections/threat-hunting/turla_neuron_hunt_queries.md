@@ -136,8 +136,15 @@ AND (
 
 Read-only local inspection:
 
+**Command 1 — Review current HTTP service information.**
+
 ```powershell
 netsh.exe http show servicestate view=requestq verbose=yes
+```
+
+**Command 2 — Review listening connections.**
+
+```powershell
 Get-NetTCPConnection -State Listen -LocalPort 443 |
     Select-Object LocalAddress, LocalPort, State, OwningProcess
 ```
@@ -180,6 +187,8 @@ OR antivirus.threat_id == 2147724727
 
 Read-only PowerShell:
 
+**Command 1 — Review Defender threat records.**
+
 ```powershell
 Get-MpThreat |
     Where-Object {
@@ -187,7 +196,11 @@ Get-MpThreat |
         $_.ThreatID -eq 2147724727
     } |
     Select-Object ThreatName, ThreatID, IsActive, DidThreatExecute, Resources
+```
 
+**Command 2 — Review Defender detection history.**
+
+```powershell
 Get-MpThreatDetection |
     Where-Object ThreatID -eq 2147724727 |
     Select-Object ThreatID, ActionSuccess, ThreatStatusErrorCode, Resources, InitialDetectionTime
@@ -280,15 +293,29 @@ Return the score, every contributing factor, data-source coverage, and missing t
 
 The following commands collect current state and do not modify the endpoint:
 
+**Command 1 — Review the recorded service configuration.**
+
 ```powershell
 Get-CimInstance Win32_Service -Filter "Name='MSExchangeService'" |
     Select-Object Name, DisplayName, State, StartMode, StartName, PathName
+```
 
+**Command 2 — Review registry properties.**
+
+```powershell
 Get-ItemProperty -LiteralPath 'Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\MSExchangeService' `
     -ErrorAction SilentlyContinue
+```
 
+**Command 3 — Review current HTTP service information.**
+
+```powershell
 netsh.exe http show servicestate view=requestq verbose=yes
+```
 
+**Command 4 — Review Defender threat records.**
+
+```powershell
 Get-MpThreat | Where-Object {
     $_.ThreatName -eq 'Trojan:MSIL/DarkNeuron.B!dha' -or
     $_.ThreatID -eq 2147724727

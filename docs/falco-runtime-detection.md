@@ -1,5 +1,7 @@
 # Falco Runtime Detection
 
+> **Review boundary:** Use the existing alert samples for offline review. Installation and active test procedures are historical lab references and are not required for a portfolio assessment.
+
 Phase 3 prepares Falco and Falcosidekick for Kubernetes runtime threat detection on the EKS cluster.
 
 This phase does not deploy automatically. Run the install script manually after `kubectl` is connected to the EKS cluster.
@@ -32,8 +34,15 @@ aws eks update-kubeconfig --region us-east-1 --name ai-eks-threat-hunting-platfo
 
 Install Falco, Falcosidekick, and the Falcosidekick UI:
 
+**Command 1 — Set the installation helper permission.**
+
 ```bash
 chmod +x scripts/install-falco.sh
+```
+
+**Command 2 — Use the installation helper only for an approved lab change.**
+
+```bash
 ./scripts/install-falco.sh
 ```
 
@@ -41,8 +50,15 @@ chmod +x scripts/install-falco.sh
 
 Check that the Falco pods are running:
 
+**Command 1 — Inspect existing Kubernetes resources.**
+
 ```bash
 kubectl get pods -n falco
+```
+
+**Command 2 — Inspect existing Kubernetes resources.**
+
+```bash
 kubectl get svc -n falco
 ```
 

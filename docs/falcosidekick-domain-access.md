@@ -38,8 +38,15 @@ For AWS EKS, the expected controller is usually the AWS Load Balancer Controller
 
 Check for an ingress controller:
 
+**Command 1 — Inspect existing Kubernetes resources.**
+
 ```bash
 kubectl get pods -A | grep -E 'aws-load-balancer-controller|ingress'
+```
+
+**Command 2 — Inspect existing Kubernetes resources.**
+
+```bash
 kubectl get ingressclass
 ```
 
@@ -75,15 +82,29 @@ helm upgrade --install falco falcosecurity/falco \
 
 Check the Falcosidekick UI service:
 
+**Command 1 — Inspect existing Kubernetes resources.**
+
 ```bash
 kubectl get svc -n falco falco-falcosidekick-ui
+```
+
+**Command 2 — Inspect existing Kubernetes resources.**
+
+```bash
 kubectl get endpoints -n falco falco-falcosidekick-ui
 ```
 
 Check the ingress:
 
+**Command 1 — Inspect existing Kubernetes resources.**
+
 ```bash
 kubectl get ingress -n falco
+```
+
+**Command 2 — Review resource details.**
+
+```bash
 kubectl describe ingress -n falco falco-falcosidekick-ui
 ```
 
