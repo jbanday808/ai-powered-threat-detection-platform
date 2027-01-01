@@ -2,7 +2,7 @@ title: AgentTesla DNS Beaconing and Staging Indicators
 id: 8a6b3f10-5845-4a9b-94cb-2d0ec7f5d8d1
 status: experimental
 description: Detects DNS lookups associated with AgentTesla investigation activity, including suspicious FTP infrastructure, Google Drive staging indicators, and IP lookup behavior.
-author: James Banday
+author: Portfolio analyst
 date: 2026-06-19
 references:
     - case-studies/agenttesla/reports/incident-report.md

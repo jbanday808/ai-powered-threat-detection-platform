@@ -2,7 +2,7 @@ rule AgentTesla_Combined_Static_IOC
 {
     meta:
         description = "Defensive detection for AgentTesla-related static traits from the completed investigation"
-        author = "James Banday"
+        author = "Portfolio analyst"
         incident_id = "INC2026-0203-AGENTTESLA"
         malware_family = "AgentTesla"
         sha256 = "bc37921377b4fe391a8487b7116cb8b92b3b09b1c0e9b4f48fb99f217f43eec2"
