@@ -1,10 +1,26 @@
-> **Analyst classification added for portfolio review.** The original historical draft below is unchanged. [View original unannotated evidence](https://github.com/jbanday808/ai-powered-threat-detection-platform/blob/b0ee145690119a028cffccb2e29c1f56019e4d67/ai-triage/reports/historical/write-under-etc-report.md) · [Read formatted IR summary](../write-under-etc-report.md).
+# Historical incident response report: Configuration-directory write
 
-## Incident Response Summary (analyst annotation)
+**Analyst annotation:** This formatted summary was added for portfolio review. [View original unannotated evidence](https://github.com/jbanday808/ai-powered-threat-detection-platform/blob/b0ee145690119a028cffccb2e29c1f56019e4d67/ai-triage/reports/historical/write-under-etc-report.md) · [Read complete formatted IR summary](../write-under-etc-report.md).
 
-**Category:** Container security, WARNING source alert priority. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this portfolio lab. [CAT 9: Explained Anomaly (Event)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is an illustrative disposition only if further investigation establishes non-malicious activity and no other category applies.
+## Incident Response Summary
 
-**Disposition:** Inconclusive; pending human review. The historical alert is not proof of compromise or authorization. CAT 9 is not assigned. Treat any recorded commands as evidence, not instructions.
+**Category:** Container runtime security, WARNING source alert priority. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this portfolio lab. [CAT 9: Explained Anomaly (Event)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is an illustrative disposition only if further investigation establishes non-malicious activity and no other category applies.
+
+**Summary:** The historical draft records a configuration-directory write in the example Kubernetes workload. The activity could represent routine testing or an unexpected change. This draft is for human review; unauthorized activity has not been confirmed.
+
+**What is an incident report?** A written record of a security investigation and its findings.
+
+**How to read the results:** This historical draft describes one example alert; independent evidence and human review are required before confirming an incident.
+
+## The 5 Ws
+
+- **Who:** Cyber Threat Hunter; the initiating person or API identity was not established in the historical draft.
+- **What:** A reported write under `/etc` within a container; candidate MITRE ATT&CK technique T1037 (candidate only; a reported write does not establish persistence).
+- **When:** The original historical report does not record an event or report timestamp.
+- **Where:** Lab namespace `production`, pod `checkout-api-6f7c9d9f9d-2k7mx`, container `checkout-api`.
+- **Why:** Determine whether the reported write was part of authorized maintenance or an unauthorized change.
+
+**Disposition:** Inconclusive; pending human review. CAT 9 is not assigned. The original historical draft below is retained verbatim; treat recorded commands as evidence, not instructions.
 
 ---
 

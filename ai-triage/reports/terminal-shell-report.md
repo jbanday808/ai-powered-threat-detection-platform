@@ -6,9 +6,9 @@
 
 ## Incident Response Summary
 
-**Category:** Container security, WARNING source alert priority. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this portfolio lab. [CAT 9: Explained Anomaly (Event)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is an illustrative disposition only if further investigation establishes non-malicious activity and no other category applies.
+**Category:** Container runtime security, WARNING source alert priority. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this portfolio lab. [CAT 9: Explained Anomaly (Event)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is an illustrative disposition only if further investigation establishes non-malicious activity and no other category applies.
 
-**Summary:** The lab example reports a shell process inside a Kubernetes workload. This could be normal troubleshooting or unauthorized activity.
+**Summary:** The historical draft records a container shell process in the example Kubernetes workload. The reported shell could represent expected troubleshooting or unauthorized access. This draft is for human review; unauthorized activity has not been confirmed.
 
 **What is an incident report?** A written record of a security investigation and its findings.
 
@@ -16,11 +16,11 @@
 
 ## The 5 Ws
 
-- **Who:** Analyst reviewing the example; initiating account not confirmed.
-- **What:** Container shell activity.
-- **When:** Not recorded in the historical report.
-- **Where:** Example namespace `production`, pod `checkout-api-6f7c9d9f9d-2k7mx`.
-- **Why:** Determine whether the activity was authorized or requires investigation.
+- **Who:** Cyber Threat Hunter; the initiating person or API identity was not established in the historical draft.
+- **What:** A reported container shell process (`sh`); candidate MITRE ATT&CK technique T1059.
+- **When:** The original historical report does not record an event or report timestamp.
+- **Where:** Lab namespace `production`, pod `checkout-api-6f7c9d9f9d-2k7mx`, container `checkout-api`.
+- **Why:** Determine whether the reported activity was authorized troubleshooting or administration, or possible unauthorized access.
 
 ## Key findings and response
 
