@@ -1,0 +1,9 @@
+{
+  "uuid": "portfolio-eval-incomplete-001",
+  "time": "2026-12-01T12:05:00Z",
+  "rule": "Lab activity with missing workload fields",
+  "priority": "UNKNOWN",
+  "source": "synthetic-lab",
+  "output_fields": {},
+  "tags": []
+}
