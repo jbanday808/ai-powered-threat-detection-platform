@@ -1,6 +1,6 @@
 # Repository Component Review Guide
 
-[Return to project overview](../README.md) · [Complete portfolio guide](portfolio-guide.md)
+[Return to project overview](../README.md) · [Complete portfolio guide](portfolio-guide.md) · [Every nested folder and its review procedure](subfolder-guide.md)
 
 **Purpose:** A step-by-step navigation and review procedure for every major project folder. The reviewer can inspect all documentation and run local checks without an AWS account, live attack activity or an external AI model. Keep real logs and credentials private.
 

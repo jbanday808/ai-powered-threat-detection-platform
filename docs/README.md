@@ -5,7 +5,8 @@ Start here for the platform's full procedures, architecture and evidence.
 | Guide | Purpose |
 | --- | --- |
 | [Portfolio guide](portfolio-guide.md) | Complete local review and evidence workflow |
-| [Component guide](component-guide.md) | Folder-by-folder review |
+| [Component guide](component-guide.md) | Major-folder review |
+| [Nested folder guide](subfolder-guide.md) | Index and review procedure for every existing subfolder |
 | [Reviewer guide](tester-guide.md) | Reproduce a local alert report |
 | [Storm-3429 hunt](threat-hunts/storm-3429-eks.md) | Detailed threat-intelligence-informed analyst exercise |
 | [Evaluation matrix](detection-evaluation-matrix.md) | Validate reporting scenarios |

@@ -157,7 +157,7 @@ Historical lab evidence documents EKS deployment, GitHub automation, GuardDuty a
 | [terraform](terraform/README.md) | Cloud infrastructure configuration |
 | [tests](tests/README.md) | Automated validation |
 
-[Detailed folder-by-folder review guide](docs/component-guide.md).
+[Detailed component guide](docs/component-guide.md) · [Complete nested folder index and review steps](docs/subfolder-guide.md).
 
 ## References
 
