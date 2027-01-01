@@ -10,7 +10,7 @@
 | Reproduce the report locally | 5–10 minutes | Python 3.12 and a local checkout |
 | Validate code | 10 minutes | Python and pytest |
 
-No AWS account, cloud credentials, cluster, Docker deployment, or malware execution is required for these paths. The current triage engine is deterministic, rule-based Python; model-backed summarization is a future enhancement.
+No AWS account, cloud credentials, cluster, Docker deployment, or malware execution is required for these paths. The current triage engine is deterministic, rule-based Python; model-backed summarization is a future enhancement. Watch the [60-second demo](../img/aiagent/eks-reviewer-demo.gif) or review the [evaluation matrix](detection-evaluation-matrix.md) for three offline scenario results.
 
 ## 2. Start with one example
 
@@ -56,7 +56,7 @@ Use one sanitized alert/report pair. Do not submit production telemetry, keys, c
 
 ## 5. Share feedback
 
-In a GitHub issue or private message to the author (your choice), include:
+In a [portfolio feedback issue](../.github/ISSUE_TEMPLATE/portfolio-feedback.md) or private message to the author (your choice), include:
 
 - Scenario reviewed: example filename.
 - Environment: browser-only or local Python version.

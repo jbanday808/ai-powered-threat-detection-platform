@@ -4,7 +4,7 @@
 
 **Author:** James Banday · **Project period:** June–July 2026 · **Status:** Completed portfolio lab
 
-**What I built:** A cloud security platform that checks software before it is released, monitors running applications for suspicious activity, and turns security alerts into structured incident reports.
+**What I built:** A cloud security portfolio lab that documents secure delivery and EKS runtime detection, with a reproducible local alert-to-report workflow for analyst review.
 
 **Why it matters:** Security teams can review threats earlier, reduce repetitive investigation work, and give engineers clear evidence when a problem needs attention.
 
@@ -33,7 +33,7 @@ The local workflow reads JSON and prints a reviewable analysis; no AWS account, 
 | Metric | Result |
 |---|---:|
 | [Automated GitHub Actions workflows](.github/workflows/) | 5 |
-| [Automated tests](tests/) | 8 (3 original + 5 reviewer workflow checks) |
+| [Automated tests](tests/) | 11 (3 original + 5 reviewer workflow checks + 3 evaluation checks) |
 | [Sample security alerts](ai-triage/sample-alerts/) | 3 |
 | [Incident-report examples](ai-triage/reports/) | 8 |
 | [Malware investigation case studies](case-studies/) | 6 |
@@ -42,43 +42,50 @@ The local workflow reads JSON and prints a reviewable analysis; no AWS account, 
 
 **Validation:** The project documents a successful lab deployment, runtime monitoring and automated report generation. These numbers describe portfolio artifacts, not eight production incidents or a measured reduction in response time.
 
-**Start here:** [Architecture](#architecture-diagrams) · [Validation evidence](#validation-highlights) · [Case studies](#case-studies) · [Documentation](#documentation)
+**Start here:** [Five-minute guide](docs/tester-guide.md) · [Evaluation matrix](docs/detection-evaluation-matrix.md) · [Architecture](#architecture-diagrams) · [Validation evidence](#validation-highlights) · [Documentation](#documentation)
+
+### 60-second offline demo
+
+![60-second demo of a local sample alert becoming a draft report](img/aiagent/eks-reviewer-demo.gif)
+
+The silent walkthrough was rendered from a successful local run using the included lab fixture. No model API, credentials, or cloud deployment are required.
+
+## Detection Evaluation Matrix
+
+The local evaluation covers three evidence-review scenarios: expected maintenance, suspicious activity and incomplete context. All three scenario checks passed offline on the documented test date. This validates the reporting contract, not real-world detection accuracy or model performance.
+
+[View the evaluation matrix, test results and reproducible steps](docs/detection-evaluation-matrix.md).
 
 ## Architecture Diagrams
 
 ### Figure 1
 
-![Figure 1. High-Level Architecture](img/aiagent/ai-eks-threat-hunting-platform-diagram-v2.png)
+![Figure 1. Current local reviewer path, historical cloud lab and planned model enrichment](img/aiagent/eks-architecture-v3.svg)
 
-Figure 1. High-level view of the platform showing CI/CD, security validation, runtime detection, AI triage, and incident response.
+Figure 1. Documented cloud lab vs. current offline reviewer path; model-backed enrichment is planned and any operational response remains human-authorized. [Previous diagram](img/aiagent/ai-eks-threat-hunting-platform-diagram-v2.png) retained for reference.
 
 ### Figure 2
 
 ![Figure 2. Detailed DevSecOps Architecture](img/aiagent/ai-eks-threat-hunting-platform-detailed-diagram.png)
 
-Figure 2. Detailed workflow from secure software delivery through EKS monitoring, triage, and response.
+Figure 2. Historical detailed DevSecOps lab architecture; for current behavior and the manual cloud-release boundary, see Figure 1.
 
 ## Architecture Workflow
 
+**Documented cloud lab (manual release):**
 ```text
-Git Push
-→ GitHub Actions
-→ OIDC Authentication
-→ Terraform Validation
-→ Python Validation
-→ Pytest
-→ CodeQL
-→ Trivy Filesystem Scan
-→ SBOM Generation
-→ Docker Build
-→ Trivy Image Scan
-→ Amazon ECR
-→ Amazon EKS
-→ AWS Security Agent
-→ GuardDuty Runtime Monitoring
-→ AI Threat Triage
-→ Cloud Incident Response
+Git push → GitHub Actions → validation and security scans → local image build
+→ manual approved publish via OIDC/ECR → approved EKS deployment
+→ runtime monitoring (Falco and GuardDuty)
 ```
+
+**Reproducible reviewer workflow (implemented today):**
+```text
+Local sample JSON → deterministic Python triage → draft report
+→ analyst verifies evidence and decides on next actions
+```
+
+No model runs or cloud changes happen during the offline review.
 
 ## Security Outcomes
 
@@ -207,6 +214,7 @@ This output demonstrates automated conversion of security alerts into structured
 | [AWS GuardDuty Security Agent](docs/aws-security-agent.md) | GuardDuty agent purpose, validation, and response value. |
 | [Cloud Incident Response](docs/cloud-incident-response.md) | Detection, triage, investigation, recommendations, and reports. |
 | [Tester Guide](docs/tester-guide.md) | No-AWS review, reproduction, and feedback checklist. |
+| [Detection Evaluation Matrix](docs/detection-evaluation-matrix.md) | Three offline evidence-quality scenarios and verified local test results. |
 
 ## Repository Structure
 
@@ -229,6 +237,10 @@ See supporting documentation for complete references:
 - [Cloud Incident Response](docs/cloud-incident-response.md)
 - [DevSecOps Security Automation](docs/devsecops-security-automation.md)
 - [Software Supply Chain Security](docs/software-supply-chain-security.md)
+
+## Contributing and security
+
+Use the [portfolio feedback issue template](.github/ISSUE_TEMPLATE/portfolio-feedback.md) for sanitized review feedback, [CONTRIBUTING.md](CONTRIBUTING.md) for local checks, and [SECURITY.md](SECURITY.md) for private vulnerability reporting. See [CHANGELOG.md](CHANGELOG.md) for version history.
 
 ## Author
 

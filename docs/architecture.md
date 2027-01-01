@@ -1,51 +1,41 @@
-c# Architecture
+# Architecture
 
-The AI-Powered EKS Threat Hunting & Cloud Incident Response Platform is a DevSecOps and runtime security project for Amazon EKS. It validates infrastructure, Python code, container images, software supply chain artifacts, runtime detections, AWS-native findings, AI-assisted triage, and incident response reporting.
+The AI-Powered EKS Threat Hunting & Cloud Incident Response Platform is a DevSecOps and runtime security project for Amazon EKS. The documented cloud lab validates infrastructure, Python code, container images, software supply chain artifacts and runtime monitoring. Current reproducible local triage reads sample Falco-style JSON and produces rule-based report drafts for human review; model-backed enrichment is planned.
 
 ## Architecture Diagrams
 
 ### High-Level Architecture
 
-![High-Level Architecture](../img/aiagent/ai-eks-threat-hunting-platform-diagram-v2.png)
+![Current architecture](../img/aiagent/eks-architecture-v3.svg)
 
-Figure 1. High-level view of the AI-Powered EKS Threat Hunting & Cloud Incident Response Platform showing GitHub Actions CI/CD, security validation, container security, runtime threat detection, AI triage, and cloud incident response.
+Figure 1. Reproducible local review, documented historical cloud lab, manual release boundary and planned model-backed enrichment.
 
 ### Detailed DevSecOps Architecture
 
 ![Detailed Architecture](../img/aiagent/ai-eks-threat-hunting-platform-detailed-diagram.png)
 
-Figure 2. End-to-end DevSecOps workflow including GitHub Actions, OIDC authentication, Terraform validation, Python testing, CodeQL, Trivy, SBOM generation, Docker image build, Amazon ECR, Amazon EKS deployment, AWS Security Agent, GuardDuty runtime monitoring, AI triage, and incident response.
+Figure 2. Historical end-to-end DevSecOps workflow including GitHub Actions, OIDC authentication, Terraform validation, Python testing, CodeQL, Trivy, SBOM generation, Docker image build, Amazon ECR, Amazon EKS deployment, AWS Security Agent, GuardDuty runtime monitoring, AI triage, and incident response.
 
 ## Architecture Workflow
 
-```text
-Git Push
-→ GitHub Actions
-→ OIDC Authentication
-→ Terraform Validation
-→ Python Validation
-→ Pytest
-→ CodeQL
-→ Trivy Filesystem Scan
-→ SBOM Generation
-→ Docker Build
-→ Trivy Image Scan
-→ Amazon ECR
-→ Amazon EKS
-→ AWS Security Agent
-→ GuardDuty Runtime Monitoring
-→ AI Threat Triage
-→ Cloud Incident Response
-```
+### Documented cloud lab
+
+Git push → GitHub Actions validation → Terraform/Python checks → CodeQL/Trivy/SBOM → local image build and scan → **manual approved publication using OIDC** → ECR → **approved EKS deployment** → runtime monitoring.
+
+### Current no-AWS reviewer path
+
+Local sample Falco-style JSON → deterministic Python triage → Markdown report draft → human evidence validation and response decision.
+
+Model-backed alert enrichment is not implemented. No autonomous containment, restart, or deployment is performed by the local tool.
 
 ## Technology Stack
 
 | Technology | Purpose |
 | --- | --- |
 | Terraform | Builds the EKS foundation and supporting AWS infrastructure. |
-| GitHub Actions | Automates CI/CD, validation, scanning, image build, and deployment. |
+| GitHub Actions | Automates validation and build; cloud publishing and deployment are separately gated. |
 | GitHub OIDC | Provides short-lived AWS authentication without long-term access keys. |
-| Pytest | Validates AI triage behavior with unit tests. |
+| Pytest / unittest | Validates the rule-based reporting and reviewer workflow. |
 | CodeQL | Performs static analysis for Python code. |
 | Trivy | Scans the filesystem and container images for vulnerabilities. |
 | SBOM | Documents software components in CycloneDX format. |
@@ -55,7 +45,7 @@ Git Push
 | Falco | Provides open-source runtime threat detection. |
 | AWS Security Agent | Supports AWS-native runtime visibility on EKS worker nodes. |
 | AWS GuardDuty Runtime Monitoring | Produces AWS-native runtime security findings. |
-| Python | Powers AI-assisted alert triage and incident report generation. |
+| Python | Powers deterministic local alert triage and report generation. |
 | MITRE ATT&CK | Maps detections to known adversary techniques. |
 
 ## Completed Milestones
@@ -73,7 +63,7 @@ Git Push
 - Falco Runtime Detection Validation
 - AI Triage Unit Testing
 
-## Deployment Validation Evidence
+## Historical Lab Deployment Validation Evidence
 
 ### EKS Cluster Deployment
 
@@ -103,7 +93,7 @@ GitHub Actions uses OIDC federation and temporary credentials instead of long-li
 
 ![GuardDuty Runtime Monitoring](../img/aiagent/aws-guard-duty-agent.png)
 
-AWS Security Agent and GuardDuty Runtime Monitoring are enabled and healthy on EKS worker nodes.
+The screenshot documents AWS Security Agent and GuardDuty Runtime Monitoring health in the prior EKS lab; this is not a claim of a currently running cluster.
 
 ### Falco Runtime Detection Test
 
@@ -115,7 +105,7 @@ AWS Security Agent and GuardDuty Runtime Monitoring are enabled and healthy on E
 
 Falco successfully detected shell activity inside a Kubernetes container and generated runtime security alerts.
 
-### AI Triage Validation
+### Triage Validation
 
 ![Pytest Passed](../img/aiagent/pytest-passed.png)
 
@@ -138,4 +128,4 @@ Validated Controls:
 - Runtime Threat Detection
 - GuardDuty Runtime Monitoring
 - MITRE ATT&CK Mapping
-- AI-Assisted Incident Triage
+- Rule-Based Incident Triage
