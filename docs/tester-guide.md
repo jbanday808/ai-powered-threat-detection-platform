@@ -16,7 +16,7 @@ No AWS account, cloud credentials, cluster, Docker deployment, or malware execut
 
 [Open the sample alert](../ai-triage/sample-alerts/terminal-shell-t1059.json). This lab example represents a shell observed in a container. It is not evidence of a real incident. Review the alert ID, time, workload, image, reported user, and parent process. The input can support investigation but does not establish who authorized the activity or whether the workload was compromised.
 
-Read the [current incident response summary](examples/terminal-shell-review.md), then compare its findings and the [original generated report](examples/terminal-shell-generated-report.md) with the sample JSON. Use the 5 Ws to identify what is known and what is missing. The [eight historical report summaries](../ai-triage/reports/README.md) are also available.
+Read the [current incident response summary](examples/terminal-shell-review.md), then compare its findings and the [original generated report](examples/terminal-shell-generated-output.md) with the sample JSON. Use the 5 Ws to identify what is known and what is missing. The [eight historical report summaries](../ai-triage/reports/README.md) are also available.
 
 ## 3. Reproduce locally (optional)
 

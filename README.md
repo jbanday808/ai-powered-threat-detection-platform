@@ -15,7 +15,7 @@ The current local triage engine uses rule-based Python. AI model enrichment is p
 ## Try It in Five Minutes (No AWS Required)
 
 1. Read the [sample security alert](ai-triage/sample-alerts/terminal-shell-t1059.json).
-2. Compare it with the [example incident response summary](docs/examples/terminal-shell-review.md) and its [original generated report](docs/examples/terminal-shell-generated-report.md).
+2. Compare it with the [example incident response summary](docs/examples/terminal-shell-review.md) and its [original generated report](docs/examples/terminal-shell-generated-output.md).
 3. Watch the demo or reproduce the report using the [reviewer guide](docs/tester-guide.md).
 
 No AWS account, cloud deployment, credentials or AI model API is needed.
