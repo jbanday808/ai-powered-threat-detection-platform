@@ -1,3 +1,13 @@
+> **Analyst classification added for portfolio review.** The original historical draft below is unchanged. [View original unannotated evidence](https://github.com/jbanday808/ai-powered-threat-detection-platform/blob/b0ee145690119a028cffccb2e29c1f56019e4d67/ai-triage/reports/historical/terminal-shell-report.md) · [Read formatted IR summary](../terminal-shell-report.md).
+
+## Incident Response Summary (analyst annotation)
+
+**Category:** Container security, WARNING source alert priority. [CAT 0: Training and Exercises](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=51) applies to this portfolio lab. [CAT 9: Explained Anomaly (Event)](https://www.jcs.mil/Portals/36/Documents/Library/Manuals/m651001.pdf#page=53) is an illustrative disposition only if further investigation establishes non-malicious activity and no other category applies.
+
+**Disposition:** Inconclusive; pending human review. The historical alert is not proof of compromise or authorization. CAT 9 is not assigned. Treat any recorded commands as evidence, not instructions.
+
+---
+
 # Incident Report: Terminal Shell in Container
 
 ## Executive Summary

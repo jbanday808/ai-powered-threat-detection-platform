@@ -91,7 +91,7 @@ Each folder has a short landing page or an existing detailed README. The special
 | --- | --- | --- |
 | [`ai-triage`](../ai-triage/README.md) | Rule-based Python alert-to-report workflow. | [Procedure](#triage-and-evidence) |
 | [`ai-triage/reports`](../ai-triage/reports/README.md) | Eight formatted incident response summaries, not confirmed incidents. | [Procedure](#triage-and-evidence) |
-| [`ai-triage/reports/historical`](../ai-triage/reports/historical/README.md) | Original draft reports preserved as evidence. | [Procedure](#triage-and-evidence) |
+| [`ai-triage/reports/historical`](../ai-triage/reports/historical/README.md) | Historical drafts with CAT annotations and immutable original evidence links. | [Procedure](#triage-and-evidence) |
 | [`ai-triage/sample-alerts`](../ai-triage/sample-alerts/README.md) | Three Falco-style lab records that can be read as JSON and reviewed offline. | [Procedure](#triage-and-evidence) |
 
 ### case-studies
