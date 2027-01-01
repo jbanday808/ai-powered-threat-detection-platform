@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "ai-triage" / "triage.py"
@@ -135,6 +136,136 @@ class EvidenceFormattingTests(unittest.TestCase):
         self.assertIn("CAT 0: Training and Exercises", report)
         self.assertIn("CAT 9: Explained Anomaly", report)
         self.assertIn("Pending analyst review", report)
+
+    # Step 5: Regressions for reviewer findings. Inputs are inert local data.
+    def test_non_regular_input_rejected_before_open(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with patch.object(TRIAGE.os, "open") as opener:
+                with self.assertRaisesRegex(ValueError, "regular file"):
+                    TRIAGE.analyze_alert(Path(folder))
+                opener.assert_not_called()
+
+    def test_all_deduplicated_candidate_tags_preserved_but_display_bounded(self):
+        tags = [f"T{2000 + i}" for i in range(TRIAGE.MAX_TECHNIQUES)] + ["T1003", "T1003"]
+        with tempfile.TemporaryDirectory() as folder:
+            record = TRIAGE.analyze_alert(self.alert({"tags": tags}, folder))
+            self.assertEqual(record["techniques"], tuple(dict.fromkeys(tags)))
+            self.assertIn("credential", record["focus"])
+            for output in (record["summary"], TRIAGE.triage_output(record), TRIAGE.report_markdown(record)):
+                self.assertNotIn("T1003", output)
+            self.assertTrue(any("additional candidate tags omitted" in note for note in record["mapping_notes"]))
+
+    def test_missing_tags_never_label_unknown_as_a_source_candidate(self):
+        with tempfile.TemporaryDirectory() as folder:
+            record = TRIAGE.analyze_alert(self.alert({"tags": ["not-a-technique"]}, folder))
+            self.assertEqual(record["techniques"], ())
+            self.assertNotIn("Unknown (candidate mapping from the alert)", TRIAGE.report_markdown(record))
+            self.assertNotIn("(candidate mapping from the alert)", TRIAGE.report_markdown(record))
+            self.assertIn("No well-formed ATT&CK technique", TRIAGE.triage_output(record))
+
+    def test_terminal_includes_mapping_conflict_notes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            record = TRIAGE.analyze_alert(self.alert({"rule": "container shell", "tags": ["T1003"]}, folder))
+            for note in record["mapping_notes"]:
+                self.assertIn(note, TRIAGE.triage_output(record))
+
+    def test_unlisted_alerts_in_fixture_directories_are_not_training(self):
+        # Import the helper from a temporary project so no bundled fixture is changed.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            script = root / "ai-triage" / "triage.py"
+            script.parent.mkdir()
+            script.write_bytes(CLI.read_bytes())
+            spec = importlib.util.spec_from_file_location("isolated_triage", script)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            for directory in (module.DEFAULT_ALERT_DIR, module.EVALUATION_DIR):
+                directory.mkdir(parents=True)
+                path = self.alert({"rule": "Example activity"}, directory)
+                self.assertFalse(module.analyze_alert(path)["training"])
+                self.assertTrue(module.analyze_alert(path, lab=True)["training"])
+            known = module.DEFAULT_ALERT_DIR / "terminal-shell-t1059.json"
+            known.write_text('{}', encoding="utf-8")
+            self.assertFalse(module.analyze_alert(known)["training"])
+            bundled = (ROOT / "ai-triage/sample-alerts/terminal-shell-t1059.json").read_bytes()
+            lf = bundled.replace(b"\r\n", b"\n")
+            for variant in (lf, lf.replace(b"\n", b"\r\n")):
+                known.write_bytes(variant)
+                self.assertTrue(module.analyze_alert(known)["training"])
+            known.write_bytes(lf.replace(b"\n", b"\r\r\n"))
+            self.assertFalse(module.analyze_alert(known)["training"])
+
+    def test_conflicting_source_event_times_visible_in_both_outputs(self):
+        record = TRIAGE.analyze_alert(ROOT / "ai-triage/sample-alerts/terminal-shell-t1059.json")
+        self.assertIn("15:10:22 UTC", record["event_time"])
+        for output in (TRIAGE.triage_output(record), TRIAGE.report_markdown(record)):
+            self.assertIn("top-level time", output)
+            self.assertIn("17:50:22 UTC", output)
+            self.assertIn("Conflicting event timestamps", output)
+
+    def test_fractional_precision_in_both_timezones(self):
+        for fraction in ("125", "875", "123456789"):
+            with self.subTest(fraction=fraction):
+                label = TRIAGE.readable_event_time(f"2026-06-17T15:10:22.{fraction}Z")
+                self.assertIn(f"15:10:22.{fraction} UTC", label)
+                self.assertIn(f"05:10:22.{fraction} HST", label)
+
+    def test_equivalent_timestamps_with_different_precision_do_not_conflict(self):
+        # 1970-01-20 00:00:00.125 UTC, represented in epoch nanoseconds and ISO.
+        alert = {"time": "1970-01-19T14:00:00.125-10:00", "output_fields": {"evt.time": 1641600125000000}}
+        _, notes = TRIAGE.event_time_evidence(alert)
+        self.assertTrue(any("same instant" in note for note in notes))
+        self.assertFalse(any("Conflicting" in note for note in notes))
+        for value, iso, expected in (
+            (0, "1970-01-01T00:00:00Z", "same instant"),
+            ("+1", "1970-01-01T00:00:00.000000001Z", "same instant"),
+            (-1, "1969-12-31T23:59:59.999999999Z", "same instant"),
+            (1, "1970-01-01T00:00:00Z", "Conflicting event timestamps"),
+            (-1, "1970-01-01T00:00:00Z", "Conflicting event timestamps"),
+        ):
+            with self.subTest(value=value, iso=iso):
+                _, notes = TRIAGE.event_time_evidence({"time": iso, "output_fields": {"evt.time": value}})
+                self.assertTrue(any(expected in note for note in notes), notes)
+        for value in (True, 1.0, "1.0", "1e3", "0" * 22):
+            with self.subTest(value=value):
+                _, notes = TRIAGE.event_time_evidence({"output_fields": {"evt.time": value}})
+                self.assertTrue(any("not a recognized" in note for note in notes), notes)
+        _, notes = TRIAGE.event_time_evidence({"output_fields": {"evt.time": "9" * 21}})
+        self.assertTrue(any("could not be normalized" in note for note in notes), notes)
+
+    def test_unverified_alternate_timestamp_does_not_replace_primary(self):
+        label, notes = TRIAGE.event_time_evidence({"output_fields": {"evt.time": 1781718622000000000}})
+        self.assertEqual(label, "Not provided")
+        self.assertTrue(any("not substituted" in note for note in notes))
+        _, notes = TRIAGE.event_time_evidence({"output_fields": {"evt.time": "unparsable"}})
+        self.assertTrue(any("not a recognized" in note for note in notes))
+
+    def test_literal_backslash_u_text_distinguished_from_inserted_escape(self):
+        with tempfile.TemporaryDirectory() as folder:
+            literal = TRIAGE.analyze_alert(self.alert({"output_fields": {"proc.cmdline": r"example\u000a"}}, folder))
+            control = TRIAGE.analyze_alert(self.alert({"output_fields": {"proc.cmdline": "example\n"}}, folder))
+            self.assertEqual(literal["context"]["command"], control["context"]["command"])
+            self.assertIn("No control escapes inserted", literal["command_display_note"])
+            self.assertIn("7: U+000A", control["command_display_note"])
+            self.assertIn("U+000A", TRIAGE.triage_output(control))
+            self.assertIn(TRIAGE.markdown_text("U+000A"), TRIAGE.report_markdown(control))
+
+    def test_whitespace_only_command_is_preserved(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for command in ("   ", " \t "):
+                record = TRIAGE.analyze_alert(self.alert({"output_fields": {"proc.cmdline": command}}, folder))
+                self.assertNotEqual(record["context"]["command"], "Not provided")
+                self.assertEqual(record["context"]["command"], command.replace("\t", r"\u0009"))
+            self.assertEqual(TRIAGE.display_value("   "), "Not provided")
+
+    def test_only_configuration_specific_rule_text_matches_configuration(self):
+        for rule in ("Write below binary dir", "Unrelated file write"):
+            focus, _ = TRIAGE.review_focus({"rule": rule}, ())
+            self.assertNotIn("configuration", focus)
+            self.assertNotIn("configuration write", TRIAGE.risk_assessment({"rule": rule}, "Unknown"))
+        for rule in ("AI Write Under Etc In Container", "Configuration change", "Write under /etc"):
+            focus, _ = TRIAGE.review_focus({"rule": rule}, ())
+            self.assertIn("configuration", focus)
 
 
 if __name__ == "__main__":

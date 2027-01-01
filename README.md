@@ -29,7 +29,7 @@ A defensive training project that documents cloud security monitoring, threat hu
 | Portfolio evidence | Result |
 | --- | --- |
 | Stable release | 11 automated tests |
-| Current triage and evidence regression checks | 25 (11 existing + 14 additional) |
+| Current triage and evidence regression checks | 37 (11 existing + 26 additional) |
 | Offline evaluation | 3 scenarios passed |
 | Incident response summaries | 24 documented training summaries, including 8 historical drafts and a planned hunt |
 | Malware case studies | 6 |

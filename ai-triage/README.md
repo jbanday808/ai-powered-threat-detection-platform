@@ -24,6 +24,6 @@ python3 ai-triage/triage.py --report-dir reviewer-output ai-triage/sample-alerts
 
 **Step 3 — Compare the report with the original JSON.** The 5 Ws, evidence and limitations, CAT classification context and handoff are drafted for human review. A source SHA-256 identifies the input; it does not independently establish activity or authenticity.
 
-For copied, authorized training records outside the bundled fixture directories, use the explicit `--lab` flag to label the review as training; otherwise category remains unassigned. Source priority, ATT&CK candidates and evidence gaps are separate from the analyst's incident disposition. Invalid files are reported, and valid files in the batch can still be reviewed.
+Only unchanged, allowlisted bundled examples receive an automatic training label; use the explicit `--lab` flag for other authorized training records; otherwise the incident category remains unassigned. The helper reports conflicting timestamp fields, mapping notes, and evidence-rendering annotations so the analyst can validate rather than assume a timeline. Source priority, ATT&CK candidates and evidence gaps are separate from the analyst's incident disposition. Invalid files are reported, and valid files in the batch can still be reviewed.
 
 [Five-minute reviewer guide](../docs/tester-guide.md) · [Current example IR summary](../docs/examples/terminal-shell-review.md) · [Refined generated draft](../docs/examples/terminal-shell-current-report.md)
